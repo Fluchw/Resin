@@ -15,7 +15,22 @@ type Platform struct {
 	ReverseProxyFixedAccountHeader   string `json:"reverse_proxy_fixed_account_header"`
 	AllocationPolicy                 string `json:"allocation_policy"`
 	PassiveCircuitBreakerDisabled    bool   `json:"passive_circuit_breaker_disabled"`
-	UpdatedAtNs                      int64  `json:"updated_at_ns"`
+
+	// Probe* implement the per-Platform secondary probe: after the global probe
+	// has filtered the node pool, each node is probed once more against the
+	// Platform-specific URL and only nodes that pass may be routed here.
+	// ProbeEnabled defaults to false, in which case behavior is identical to
+	// before this feature existed (zero extra cost).
+	ProbeEnabled     bool   `json:"probe_enabled"`
+	ProbeURL         string `json:"probe_url"`          // e.g. https://gemini.google.com/app
+	ProbeMethod      string `json:"probe_method"`       // GET (default) / POST
+	ProbeBody        string `json:"probe_body"`         // request body for POST
+	ProbeIntervalNs  int64  `json:"probe_interval_ns"`  // 0 = follow the global probe interval
+	ProbeMaxFailures int    `json:"probe_max_failures"` // default 3
+	ProbeCodeAllow   []int  `json:"probe_code_allow"`   // non-empty wins over the 2xx-only default
+	ProbeCodeDeny    []int  `json:"probe_code_deny"`    // deny always wins over allow
+
+	UpdatedAtNs int64 `json:"updated_at_ns"`
 }
 
 // Subscription represents a node subscription source.

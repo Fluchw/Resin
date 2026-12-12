@@ -12,6 +12,7 @@ import (
 	"github.com/Resinat/Resin/internal/config"
 	"github.com/Resinat/Resin/internal/geoip"
 	"github.com/Resinat/Resin/internal/netutil"
+	"github.com/Resinat/Resin/internal/node"
 	"github.com/Resinat/Resin/internal/probe"
 	"github.com/Resinat/Resin/internal/proxy"
 	"github.com/Resinat/Resin/internal/routing"
@@ -65,6 +66,14 @@ type ControlPlaneService struct {
 	configMu      sync.Mutex
 	configVersion int
 	endpointMu    sync.RWMutex
+
+	// Platform-level secondary probe scheduling state (see platform_probe_scan.go).
+	// platformProbeEnqueue is nil until WirePlatformProbeScan installs the probe
+	// manager hook, which keeps the whole feature dormant in tests and in builds
+	// whose probe layer does not support Platform probes.
+	probeScanOnce       sync.Once
+	probeScan           *platformProbeScanner
+	platformProbeEnqueue func(node.Hash, string) bool
 }
 
 // ------------------------------------------------------------------
@@ -101,6 +110,16 @@ var platformPatchAllowedFields = map[string]bool{
 	"reverse_proxy_fixed_account_header":   true,
 	"allocation_policy":                    true,
 	"passive_circuit_breaker_disabled":     true,
+
+	// Platform-level secondary probe (see platform_probe_api.go).
+	"probe_enabled":      true,
+	"probe_url":          true,
+	"probe_method":       true,
+	"probe_body":         true,
+	"probe_interval":     true,
+	"probe_max_failures": true,
+	"probe_code_allow":   true,
+	"probe_code_deny":    true,
 }
 
 var subscriptionPatchAllowedFields = map[string]bool{

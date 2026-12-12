@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptrace"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -43,6 +44,13 @@ type OutboundHTTPResult struct {
 	Body    []byte
 	Latency time.Duration
 	Relay   node.RelayInfo
+	// StatusCode is the HTTP status returned by the target.
+	//
+	// Platform-level secondary probes must judge a node by its status code
+	// (a node that answers 403/302 to the business target is unusable even
+	// though the TCP connection succeeded), so the probe path needs it.
+	// Zero when the request never produced a response (transport error).
+	StatusCode int
 }
 
 // HTTPGetViaOutbound executes an HTTP GET through the provided outbound.
@@ -51,6 +59,17 @@ func HTTPGetViaOutbound(
 	ctx context.Context,
 	outbound adapter.Outbound,
 	url string,
+	opts OutboundHTTPOptions,
+) (OutboundHTTPResult, error) {
+	return httpDoViaOutbound(ctx, outbound, http.MethodGet, url, "", opts)
+}
+
+// httpDoViaOutbound is the shared implementation behind both the GET helper and
+// the method/body-capable variant used by Platform secondary probes.
+func httpDoViaOutbound(
+	ctx context.Context,
+	outbound adapter.Outbound,
+	method, url, reqBody string,
 	opts OutboundHTTPOptions,
 ) (result OutboundHTTPResult, err error) {
 	if outbound == nil {
@@ -90,7 +109,11 @@ func HTTPGetViaOutbound(
 		Transport: transport,
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	var bodyReader io.Reader
+	if reqBody != "" {
+		bodyReader = strings.NewReader(reqBody)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, url, bodyReader)
 	if err != nil {
 		return result, err
 	}
@@ -133,7 +156,25 @@ func HTTPGetViaOutbound(
 	}
 
 	result.Body = body
+	result.StatusCode = resp.StatusCode
 	return result, nil
+}
+
+// HTTPDoViaOutbound is HTTPGetViaOutbound with an explicit method and body.
+//
+// Platform-level secondary probes may need to hit an API endpoint (POST) rather
+// than a plain page, so the probe path needs a body-capable variant. GET-only
+// callers must keep using HTTPGetViaOutbound so their behaviour is unchanged.
+func HTTPDoViaOutbound(
+	ctx context.Context,
+	outbound adapter.Outbound,
+	method, url, body string,
+	opts OutboundHTTPOptions,
+) (OutboundHTTPResult, error) {
+	if method == "" || strings.EqualFold(method, http.MethodGet) {
+		return HTTPGetViaOutbound(ctx, outbound, url, opts)
+	}
+	return httpDoViaOutbound(ctx, outbound, method, url, body, opts)
 }
 
 // connCloseHook wraps a net.Conn and calls onClose exactly once on Close.

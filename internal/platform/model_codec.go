@@ -97,6 +97,38 @@ func CompileModelRegexFilters(platformID string, regexFilters []string) (node.Ta
 	return compiled, nil
 }
 
+// ProbeConfigFromModel converts the persisted probe fields of a model.Platform
+// into a runtime ProbeConfig.
+//
+// Defaults applied here mirror the documented semantics:
+//   - probe_method empty → GET
+//   - probe_max_failures <= 0 → platform.DefaultProbeMaxFailures
+//   - a configured-but-URL-less probe is treated as disabled, because such a
+//     Platform could never route anything (every node would fail the domain
+//     lookup) and that footgun should not survive a restart.
+func ProbeConfigFromModel(mp model.Platform) ProbeConfig {
+	cfg := ProbeConfig{
+		Enabled:     mp.ProbeEnabled,
+		URL:         strings.TrimSpace(mp.ProbeURL),
+		Method:      strings.ToUpper(strings.TrimSpace(mp.ProbeMethod)),
+		Body:        mp.ProbeBody,
+		IntervalNs:  mp.ProbeIntervalNs,
+		MaxFailures: mp.ProbeMaxFailures,
+		CodeAllow:   append([]int(nil), mp.ProbeCodeAllow...),
+		CodeDeny:    append([]int(nil), mp.ProbeCodeDeny...),
+	}
+	if cfg.Method == "" {
+		cfg.Method = "GET"
+	}
+	if cfg.MaxFailures <= 0 {
+		cfg.MaxFailures = DefaultProbeMaxFailures
+	}
+	if cfg.URL == "" {
+		cfg.Enabled = false
+	}
+	return cfg
+}
+
 // BuildFromModel builds a runtime platform from a persisted model.Platform.
 func BuildFromModel(mp model.Platform) (*Platform, error) {
 	regexFilters, err := CompileModelRegexFilters(mp.ID, mp.RegexFilters)
@@ -130,7 +162,7 @@ func BuildFromModel(mp model.Platform) (*Platform, error) {
 		)
 	}
 
-	return NewConfiguredPlatform(
+	plat := NewConfiguredPlatform(
 		mp.ID,
 		mp.Name,
 		regexFilters,
@@ -141,5 +173,10 @@ func BuildFromModel(mp model.Platform) (*Platform, error) {
 		fixedHeader,
 		mp.AllocationPolicy,
 		mp.PassiveCircuitBreakerDisabled,
-	), nil
+	)
+	// Restore the Platform-level secondary probe configuration. Without this,
+	// a Platform's probe settings would silently disappear on restart, since
+	// BuildFromModel is the only startup load path.
+	plat.SetProbeConfig(ProbeConfigFromModel(mp))
+	return plat, nil
 }

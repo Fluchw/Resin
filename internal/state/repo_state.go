@@ -50,6 +50,28 @@ func decodeStringSliceJSON(raw string) ([]string, error) {
 	return out, nil
 }
 
+func encodeIntSliceJSON(values []int) (string, error) {
+	if values == nil {
+		values = []int{}
+	}
+	data, err := json.Marshal(values)
+	if err != nil {
+		return "", err
+	}
+	return string(data), nil
+}
+
+func decodeIntSliceJSON(raw string) ([]int, error) {
+	var out []int
+	if err := json.Unmarshal([]byte(raw), &out); err != nil {
+		return nil, err
+	}
+	if out == nil {
+		out = []int{}
+	}
+	return out, nil
+}
+
 // --- system_config ---
 
 // GetSystemConfig loads the runtime config and version from state.db.
@@ -93,6 +115,57 @@ func (r *StateRepo) SaveSystemConfig(cfg *config.RuntimeConfig, version int, upd
 }
 
 // --- platforms ---
+
+// Defaults for Platform-level secondary probe columns.
+const (
+	defaultProbeMethod      = "GET"
+	defaultProbeMaxFailures = 3
+)
+
+// normalizeProbeMethod maps an empty or unknown probe method to the documented
+// default (GET). Uppercase is used because the persisted value is compared
+// case-sensitively by the probe executor.
+func normalizeProbeMethod(method string) string {
+	switch strings.ToUpper(strings.TrimSpace(method)) {
+	case "POST":
+		return "POST"
+	case "GET", "":
+		return defaultProbeMethod
+	default:
+		return strings.ToUpper(strings.TrimSpace(method))
+	}
+}
+
+// platformProbeColumns is the shared SELECT list for Platform probe columns.
+// Keep it in sync with UpsertPlatform's column list.
+const platformProbeColumns = `probe_enabled, probe_url, probe_method, probe_body,
+			probe_interval_ns, probe_max_failures, probe_code_allow_json, probe_code_deny_json`
+
+// scanPlatformProbe reads the probe columns into p and decodes the JSON slices.
+func scanPlatformProbe(
+	p *model.Platform,
+	probeEnabled int,
+	probeCodeAllowJSON, probeCodeDenyJSON string,
+) error {
+	p.ProbeEnabled = probeEnabled != 0
+	if p.ProbeMethod == "" {
+		p.ProbeMethod = defaultProbeMethod
+	}
+	if p.ProbeMaxFailures <= 0 {
+		p.ProbeMaxFailures = defaultProbeMaxFailures
+	}
+	allow, err := decodeIntSliceJSON(probeCodeAllowJSON)
+	if err != nil {
+		return fmt.Errorf("decode platform %s probe_code_allow_json: %w", p.ID, err)
+	}
+	deny, err := decodeIntSliceJSON(probeCodeDenyJSON)
+	if err != nil {
+		return fmt.Errorf("decode platform %s probe_code_deny_json: %w", p.ID, err)
+	}
+	p.ProbeCodeAllow = allow
+	p.ProbeCodeDeny = deny
+	return nil
+}
 
 // UpsertPlatform inserts or updates a platform by ID.
 // If the name collides with a different platform's name, ErrConflict is returned.
@@ -144,6 +217,21 @@ func (r *StateRepo) UpsertPlatform(p model.Platform) error {
 	if err != nil {
 		return fmt.Errorf("encode platform %s region_filters: %w", p.ID, err)
 	}
+	// Normalize Platform-level secondary probe defaults before persisting so the
+	// stored row is always self-describing: an empty method means GET and a
+	// non-positive max-failures means the documented default of 3.
+	p.ProbeMethod = normalizeProbeMethod(p.ProbeMethod)
+	if p.ProbeMaxFailures <= 0 {
+		p.ProbeMaxFailures = defaultProbeMaxFailures
+	}
+	probeCodeAllowJSON, err := encodeIntSliceJSON(p.ProbeCodeAllow)
+	if err != nil {
+		return fmt.Errorf("encode platform %s probe_code_allow: %w", p.ID, err)
+	}
+	probeCodeDenyJSON, err := encodeIntSliceJSON(p.ProbeCodeDeny)
+	if err != nil {
+		return fmt.Errorf("encode platform %s probe_code_deny: %w", p.ID, err)
+	}
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -152,8 +240,12 @@ func (r *StateRepo) UpsertPlatform(p model.Platform) error {
 		INSERT INTO platforms (id, name, sticky_ttl_ns, regex_filters_json, region_filters_json,
 		                       reverse_proxy_miss_action, reverse_proxy_empty_account_behavior,
 		                       reverse_proxy_fixed_account_header, allocation_policy,
-		                       passive_circuit_breaker_disabled, updated_at_ns)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		                       passive_circuit_breaker_disabled,
+		                       probe_enabled, probe_url, probe_method, probe_body,
+		                       probe_interval_ns, probe_max_failures,
+		                       probe_code_allow_json, probe_code_deny_json,
+		                       updated_at_ns)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
 			name                     = excluded.name,
 			sticky_ttl_ns            = excluded.sticky_ttl_ns,
@@ -164,10 +256,21 @@ func (r *StateRepo) UpsertPlatform(p model.Platform) error {
 			reverse_proxy_fixed_account_header   = excluded.reverse_proxy_fixed_account_header,
 			allocation_policy        = excluded.allocation_policy,
 			passive_circuit_breaker_disabled = excluded.passive_circuit_breaker_disabled,
+			probe_enabled            = excluded.probe_enabled,
+			probe_url                = excluded.probe_url,
+			probe_method             = excluded.probe_method,
+			probe_body               = excluded.probe_body,
+			probe_interval_ns        = excluded.probe_interval_ns,
+			probe_max_failures       = excluded.probe_max_failures,
+			probe_code_allow_json    = excluded.probe_code_allow_json,
+			probe_code_deny_json     = excluded.probe_code_deny_json,
 			updated_at_ns            = excluded.updated_at_ns
 	`, p.ID, p.Name, p.StickyTTLNs, regexFiltersJSON, regionFiltersJSON,
 		p.ReverseProxyMissAction, p.ReverseProxyEmptyAccountBehavior, p.ReverseProxyFixedAccountHeader,
-		p.AllocationPolicy, p.PassiveCircuitBreakerDisabled, p.UpdatedAtNs)
+		p.AllocationPolicy, p.PassiveCircuitBreakerDisabled,
+		p.ProbeEnabled, p.ProbeURL, p.ProbeMethod, p.ProbeBody,
+		p.ProbeIntervalNs, p.ProbeMaxFailures, probeCodeAllowJSON, probeCodeDenyJSON,
+		p.UpdatedAtNs)
 	if err != nil {
 		if isSQLiteUniqueConstraint(err) {
 			return fmt.Errorf("%w: platform name already exists", ErrConflict)
@@ -223,21 +326,30 @@ func (r *StateRepo) GetPlatform(id string) (*model.Platform, error) {
 	row := r.db.QueryRow(`SELECT id, name, sticky_ttl_ns, regex_filters_json, region_filters_json,
 			reverse_proxy_miss_action, reverse_proxy_empty_account_behavior,
 			reverse_proxy_fixed_account_header, allocation_policy,
-			passive_circuit_breaker_disabled, updated_at_ns
+			passive_circuit_breaker_disabled,
+			`+platformProbeColumns+`, updated_at_ns
 			FROM platforms WHERE id = ?`, id)
 
 	var p model.Platform
 	var regexFiltersJSON, regionFiltersJSON string
 	var passiveCircuitBreakerDisabled int
+	var probeEnabled int
+	var probeCodeAllowJSON, probeCodeDenyJSON string
 	if err := row.Scan(&p.ID, &p.Name, &p.StickyTTLNs, &regexFiltersJSON,
 		&regionFiltersJSON, &p.ReverseProxyMissAction, &p.ReverseProxyEmptyAccountBehavior,
-		&p.ReverseProxyFixedAccountHeader, &p.AllocationPolicy, &passiveCircuitBreakerDisabled, &p.UpdatedAtNs); err != nil {
+		&p.ReverseProxyFixedAccountHeader, &p.AllocationPolicy, &passiveCircuitBreakerDisabled,
+		&probeEnabled, &p.ProbeURL, &p.ProbeMethod, &p.ProbeBody,
+		&p.ProbeIntervalNs, &p.ProbeMaxFailures, &probeCodeAllowJSON, &probeCodeDenyJSON,
+		&p.UpdatedAtNs); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrNotFound
 		}
 		return nil, err
 	}
 	p.PassiveCircuitBreakerDisabled = passiveCircuitBreakerDisabled != 0
+	if err := scanPlatformProbe(&p, probeEnabled, probeCodeAllowJSON, probeCodeDenyJSON); err != nil {
+		return nil, err
+	}
 	regexFilters, err := decodeStringSliceJSON(regexFiltersJSON)
 	if err != nil {
 		return nil, fmt.Errorf("decode platform %s regex_filters_json: %w", p.ID, err)
@@ -253,7 +365,7 @@ func (r *StateRepo) GetPlatform(id string) (*model.Platform, error) {
 
 // ListPlatforms returns all platforms.
 func (r *StateRepo) ListPlatforms() ([]model.Platform, error) {
-	rows, err := r.db.Query("SELECT id, name, sticky_ttl_ns, regex_filters_json, region_filters_json, reverse_proxy_miss_action, reverse_proxy_empty_account_behavior, reverse_proxy_fixed_account_header, allocation_policy, passive_circuit_breaker_disabled, updated_at_ns FROM platforms")
+	rows, err := r.db.Query("SELECT id, name, sticky_ttl_ns, regex_filters_json, region_filters_json, reverse_proxy_miss_action, reverse_proxy_empty_account_behavior, reverse_proxy_fixed_account_header, allocation_policy, passive_circuit_breaker_disabled, " + platformProbeColumns + ", updated_at_ns FROM platforms")
 	if err != nil {
 		return nil, err
 	}
@@ -264,12 +376,20 @@ func (r *StateRepo) ListPlatforms() ([]model.Platform, error) {
 		var p model.Platform
 		var regexFiltersJSON, regionFiltersJSON string
 		var passiveCircuitBreakerDisabled int
+		var probeEnabled int
+		var probeCodeAllowJSON, probeCodeDenyJSON string
 		if err := rows.Scan(&p.ID, &p.Name, &p.StickyTTLNs, &regexFiltersJSON,
 			&regionFiltersJSON, &p.ReverseProxyMissAction, &p.ReverseProxyEmptyAccountBehavior,
-			&p.ReverseProxyFixedAccountHeader, &p.AllocationPolicy, &passiveCircuitBreakerDisabled, &p.UpdatedAtNs); err != nil {
+			&p.ReverseProxyFixedAccountHeader, &p.AllocationPolicy, &passiveCircuitBreakerDisabled,
+			&probeEnabled, &p.ProbeURL, &p.ProbeMethod, &p.ProbeBody,
+			&p.ProbeIntervalNs, &p.ProbeMaxFailures, &probeCodeAllowJSON, &probeCodeDenyJSON,
+			&p.UpdatedAtNs); err != nil {
 			return nil, err
 		}
 		p.PassiveCircuitBreakerDisabled = passiveCircuitBreakerDisabled != 0
+		if err := scanPlatformProbe(&p, probeEnabled, probeCodeAllowJSON, probeCodeDenyJSON); err != nil {
+			return nil, err
+		}
 		regexFilters, err := decodeStringSliceJSON(regexFiltersJSON)
 		if err != nil {
 			return nil, fmt.Errorf("decode platform %s regex_filters_json: %w", p.ID, err)

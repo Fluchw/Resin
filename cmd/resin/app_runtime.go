@@ -384,6 +384,14 @@ func (a *resinApp) buildNetworkServers(engine *state.StateEngine) error {
 		MatcherRuntime: a.accountMatcher,
 	}
 
+	// Platform-level secondary probes: install the scan callback into the probe
+	// manager. The probe package cannot import the service layer, so the wiring
+	// happens here. A probe build without Platform-probe support makes this a
+	// no-op and the feature simply stays dormant.
+	if !cpService.WirePlatformProbeScan() {
+		log.Println("Platform secondary probe: probe manager does not support it, feature disabled")
+	}
+
 	apiSrv := api.NewServerWithAddress(
 		a.envCfg.ListenAddress,
 		a.envCfg.ResinPort,

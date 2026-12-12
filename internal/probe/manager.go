@@ -36,6 +36,30 @@ type ProbeConfig struct {
 	// Fetcher executes HTTP via node hash. Injectable for testing.
 	Fetcher Fetcher
 
+	// PlatformFetcher executes Platform-level secondary probes, which need the
+	// response status code and a request body (GET/POST). Injectable for
+	// testing; when nil an outbound-backed fetcher is built from Pool.
+	PlatformFetcher PlatformFetcher
+	// PlatformProbeTimeout returns the per-attempt timeout for Platform probes.
+	// Nil defaults to defaultPlatformProbeTimeout.
+	PlatformProbeTimeout func() time.Duration
+	// LatencyDecayWindow returns the TD-EWMA decay window used when a Platform
+	// probe writes its successful measurement into the node latency table.
+	// Nil defaults to defaultLatencyDecayWindow.
+	LatencyDecayWindow func() time.Duration
+	// OnPlatformNodeDirty is called after each Platform probe attempt so the
+	// owning Platform re-evaluates the node. Nil falls back to
+	// Pool.NotifyNodeDirty, which re-evaluates the node for every Platform.
+	OnPlatformNodeDirty func(platformID string, hash node.Hash)
+	// ScanPlatformProbes schedules Platform-level secondary probes. It is
+	// invoked at the end of every global latency scan. When nil the built-in
+	// pool-driven scanner (ProbeManager.ScanPlatformProbes) is used.
+	ScanPlatformProbes func()
+	// LookupPlatformProbe resolves a Platform ID to its secondary probe
+	// settings. Returns ok=false when the Platform is gone or has probing
+	// disabled. Nil disables the feature.
+	LookupPlatformProbe func(platformID string) (PlatformProbeSpec, bool)
+
 	// Interval thresholds — closures for hot-reload from RuntimeConfig.
 	MaxEgressTestInterval           func() time.Duration
 	MaxLatencyTestInterval          func() time.Duration
@@ -73,6 +97,12 @@ type ProbeManager struct {
 	latencyTestURL                  func() string
 	latencyAuthorities              func() []string
 	onProbeEvent                    func(kind string)
+	platformFetcher                 PlatformFetcher
+	platformProbeTimeout            func() time.Duration
+	latencyDecayWindow              func() time.Duration
+	onPlatformNodeDirty             func(platformID string, hash node.Hash)
+	scanPlatformProbes              func()
+	lookupPlatformProbe             func(platformID string) (PlatformProbeSpec, bool)
 }
 
 const (
@@ -94,11 +124,19 @@ type probeTaskKind uint8
 const (
 	probeTaskKindEgress probeTaskKind = iota
 	probeTaskKindLatency
+	// probeTaskKindPlatform is the per-Platform secondary probe: after the
+	// global latency probe has filtered the pool, a node is probed once more
+	// against the URL configured on the Platform, and only nodes that pass the
+	// Platform's status-code rule stay routable through it.
+	probeTaskKindPlatform
 )
 
 type probeTaskKey struct {
 	hash node.Hash
 	kind probeTaskKind
+	// platform is set only for probeTaskKindPlatform: which Platform's
+	// secondary probe this task belongs to. Empty for global probes.
+	platform string
 }
 
 type probeTask struct {
@@ -276,6 +314,12 @@ func NewProbeManager(cfg ProbeConfig) *ProbeManager {
 		latencyTestURL:                  cfg.LatencyTestURL,
 		latencyAuthorities:              cfg.LatencyAuthorities,
 		onProbeEvent:                    cfg.OnProbeEvent,
+		platformFetcher:                 cfg.PlatformFetcher,
+		platformProbeTimeout:            cfg.PlatformProbeTimeout,
+		latencyDecayWindow:              cfg.LatencyDecayWindow,
+		onPlatformNodeDirty:             cfg.OnPlatformNodeDirty,
+		scanPlatformProbes:              cfg.ScanPlatformProbes,
+		lookupPlatformProbe:             cfg.LookupPlatformProbe,
 	}
 }
 
@@ -543,6 +587,10 @@ func (m *ProbeManager) scanLatency() {
 
 		return true
 	})
+
+	// Platform-level secondary probes run right after the global latency scan
+	// round, so they only ever see nodes the global probe has just accepted.
+	m.scanAndEnqueuePlatformProbes()
 }
 
 func (m *ProbeManager) runProbeWorker() {
@@ -576,6 +624,14 @@ func (m *ProbeManager) executeTask(task probeTask) {
 	if !entry.HasOutbound() {
 		// A failed initialization still counts as a scheduling attempt. Relay
 		// availability events can retry sooner without a per-tick busy loop.
+		//
+		// Platform-level tasks must NOT be folded into the global latency path:
+		// doing so would write a gstatic measurement under the global target for
+		// a Platform probe, and (before this fix) silently swallow the task so a
+		// Platform's routable view never filled up.
+		if task.key.kind == probeTaskKindPlatform {
+			return
+		}
 		f := node.Feedback{Egress: task.key.kind == probeTaskKindEgress}
 		if !f.Egress {
 			f.Target = m.currentLatencyTestURL()
@@ -589,11 +645,18 @@ func (m *ProbeManager) executeTask(task probeTask) {
 		m.probeEgress(task.key.hash, entry)
 	case probeTaskKindLatency:
 		m.probeLatency(task.key.hash, entry, m.currentLatencyTestURL())
+	case probeTaskKindPlatform:
+		m.executePlatformProbe(task)
 	}
 }
 
 func (m *ProbeManager) enqueueProbe(hash node.Hash, kind probeTaskKind, priority probePriority) bool {
-	key := probeTaskKey{hash: hash, kind: kind}
+	return m.enqueueProbeKey(probeTaskKey{hash: hash, kind: kind}, priority)
+}
+
+// enqueueProbeKey is enqueueProbe for callers that need a fully-formed key
+// (Platform-level secondary probes carry a platform ID).
+func (m *ProbeManager) enqueueProbeKey(key probeTaskKey, priority probePriority) bool {
 	state, _ := m.taskStates.LoadOrCompute(key, func() (*probeTaskState, bool) {
 		return &probeTaskState{}, false
 	})

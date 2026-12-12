@@ -32,7 +32,20 @@ type PlatformResponse struct {
 	ReverseProxyFixedAccountHeader   string   `json:"reverse_proxy_fixed_account_header"`
 	AllocationPolicy                 string   `json:"allocation_policy"`
 	PassiveCircuitBreakerDisabled    bool     `json:"passive_circuit_breaker_disabled"`
-	UpdatedAt                        string   `json:"updated_at"`
+
+	// Platform-level secondary probe (see PLATFORM_PROBE_DESIGN.md §5).
+	// probe_interval is the human-readable form of the persisted nanoseconds;
+	// "0s" means "follow the global probe interval".
+	ProbeEnabled     bool   `json:"probe_enabled"`
+	ProbeURL         string `json:"probe_url"`
+	ProbeMethod      string `json:"probe_method"`
+	ProbeBody        string `json:"probe_body"`
+	ProbeInterval    string `json:"probe_interval"`
+	ProbeMaxFailures int    `json:"probe_max_failures"`
+	ProbeCodeAllow   []int  `json:"probe_code_allow"`
+	ProbeCodeDeny    []int  `json:"probe_code_deny"`
+
+	UpdatedAt string `json:"updated_at"`
 }
 
 func platformToResponse(p model.Platform) PlatformResponse {
@@ -50,6 +63,14 @@ func platformToResponse(p model.Platform) PlatformResponse {
 		ReverseProxyFixedAccountHeader:   fixedHeader,
 		AllocationPolicy:                 p.AllocationPolicy,
 		PassiveCircuitBreakerDisabled:    p.PassiveCircuitBreakerDisabled,
+		ProbeEnabled:                     p.ProbeEnabled,
+		ProbeURL:                         p.ProbeURL,
+		ProbeMethod:                      normalizeProbeMethod(p.ProbeMethod),
+		ProbeBody:                        p.ProbeBody,
+		ProbeInterval:                    probeIntervalString(p.ProbeIntervalNs),
+		ProbeMaxFailures:                 effectiveProbeMaxFailures(p.ProbeMaxFailures),
+		ProbeCodeAllow:                   append([]int(nil), p.ProbeCodeAllow...),
+		ProbeCodeDeny:                    append([]int(nil), p.ProbeCodeDeny...),
 		UpdatedAt:                        time.Unix(0, p.UpdatedAtNs).UTC().Format(time.RFC3339Nano),
 	}
 }
@@ -76,6 +97,16 @@ type platformConfig struct {
 	ReverseProxyFixedAccountHeader   string
 	AllocationPolicy                 string
 	PassiveCircuitBreakerDisabled    bool
+
+	// Platform-level secondary probe configuration (see platform_probe_api.go).
+	ProbeEnabled     bool
+	ProbeURL         string
+	ProbeMethod      string
+	ProbeBody        string
+	ProbeIntervalNs  int64
+	ProbeMaxFailures int
+	ProbeCodeAllow   []int
+	ProbeCodeDeny    []int
 }
 
 func normalizePlatformMissAction(raw string) string {
@@ -121,6 +152,14 @@ func platformConfigFromModel(mp model.Platform) platformConfig {
 		ReverseProxyFixedAccountHeader:   normalizeHeaderFieldName(mp.ReverseProxyFixedAccountHeader),
 		AllocationPolicy:                 mp.AllocationPolicy,
 		PassiveCircuitBreakerDisabled:    mp.PassiveCircuitBreakerDisabled,
+		ProbeEnabled:                     mp.ProbeEnabled,
+		ProbeURL:                         mp.ProbeURL,
+		ProbeMethod:                      normalizeProbeMethod(mp.ProbeMethod),
+		ProbeBody:                        mp.ProbeBody,
+		ProbeIntervalNs:                  mp.ProbeIntervalNs,
+		ProbeMaxFailures:                 effectiveProbeMaxFailures(mp.ProbeMaxFailures),
+		ProbeCodeAllow:                   append([]int(nil), mp.ProbeCodeAllow...),
+		ProbeCodeDeny:                    append([]int(nil), mp.ProbeCodeDeny...),
 	}
 }
 
@@ -136,6 +175,14 @@ func (cfg platformConfig) toModel(id string, updatedAtNs int64) model.Platform {
 		ReverseProxyFixedAccountHeader:   cfg.ReverseProxyFixedAccountHeader,
 		AllocationPolicy:                 cfg.AllocationPolicy,
 		PassiveCircuitBreakerDisabled:    cfg.PassiveCircuitBreakerDisabled,
+		ProbeEnabled:                     cfg.ProbeEnabled,
+		ProbeURL:                         cfg.ProbeURL,
+		ProbeMethod:                      normalizeProbeMethod(cfg.ProbeMethod),
+		ProbeBody:                        cfg.ProbeBody,
+		ProbeIntervalNs:                  cfg.ProbeIntervalNs,
+		ProbeMaxFailures:                 effectiveProbeMaxFailures(cfg.ProbeMaxFailures),
+		ProbeCodeAllow:                   append([]int(nil), cfg.ProbeCodeAllow...),
+		ProbeCodeDeny:                    append([]int(nil), cfg.ProbeCodeDeny...),
 		UpdatedAtNs:                      updatedAtNs,
 	}
 }
@@ -145,7 +192,7 @@ func (cfg platformConfig) toRuntime(id string) (*platform.Platform, error) {
 	if err != nil {
 		return nil, err
 	}
-	return platform.NewConfiguredPlatform(
+	plat := platform.NewConfiguredPlatform(
 		id,
 		cfg.Name,
 		compiledRegexFilters,
@@ -156,7 +203,12 @@ func (cfg platformConfig) toRuntime(id string) (*platform.Platform, error) {
 		cfg.ReverseProxyFixedAccountHeader,
 		cfg.AllocationPolicy,
 		cfg.PassiveCircuitBreakerDisabled,
-	), nil
+	)
+	// Apply the Platform-level secondary probe configuration. SetProbeConfig also
+	// clears this Platform's failure streaks, so a configuration change cannot
+	// keep nodes evicted under the previous thresholds.
+	plat.SetProbeConfig(cfg.probeConfigToRuntime())
+	return plat, nil
 }
 
 func validatePlatformMissAction(raw string) *ServiceError {
@@ -264,6 +316,9 @@ func validatePlatformConfig(cfg *platformConfig, validateRegionFilters bool) *Se
 	if err := validatePlatformEmptyAccountConfig(cfg); err != nil {
 		return err
 	}
+	if err := validatePlatformProbeConfig(cfg); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -334,6 +389,10 @@ type CreatePlatformRequest struct {
 	ReverseProxyFixedAccountHeader   *string  `json:"reverse_proxy_fixed_account_header"`
 	AllocationPolicy                 *string  `json:"allocation_policy"`
 	PassiveCircuitBreakerDisabled    *bool    `json:"passive_circuit_breaker_disabled"`
+
+	// Platform-level secondary probe. probe_interval takes the human-readable
+	// form ("30m"); the persisted value is nanoseconds.
+	PlatformProbeFields
 }
 
 // CreatePlatform creates a new platform.
@@ -390,6 +449,9 @@ func (s *ControlPlaneService) CreatePlatform(req CreatePlatformRequest) (*Platfo
 	}
 	if req.PassiveCircuitBreakerDisabled != nil {
 		cfg.PassiveCircuitBreakerDisabled = *req.PassiveCircuitBreakerDisabled
+	}
+	if err := applyProbeFields(&cfg, req.PlatformProbeFields); err != nil {
+		return nil, err
 	}
 	if err := validatePlatformConfig(&cfg, true); err != nil {
 		return nil, err
@@ -507,6 +569,14 @@ func (s *ControlPlaneService) UpdatePlatform(id string, patchJSON json.RawMessag
 		return nil, err
 	} else if ok {
 		cfg.PassiveCircuitBreakerDisabled = disabled
+	}
+
+	probeFields, probeErr := probeFieldsFromPatch(patch)
+	if probeErr != nil {
+		return nil, probeErr
+	}
+	if err := applyProbeFields(&cfg, probeFields); err != nil {
+		return nil, err
 	}
 	if err := validatePlatformConfig(&cfg, regionFiltersPatched); err != nil {
 		return nil, err

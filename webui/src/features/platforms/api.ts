@@ -168,3 +168,16 @@ export async function clearAllPlatformLeases(id: string): Promise<void> {
     method: "DELETE",
   });
 }
+
+export interface ProbeNowResult {
+  candidates: number;
+  enqueued: number;
+  routable_before: number;
+}
+
+/** Trigger one immediate Platform-level secondary probe round. */
+export async function probePlatformNow(id: string): Promise<ProbeNowResult> {
+  return apiRequest<ProbeNowResult>(`${basePath}/${id}/actions/probe-now`, {
+    method: "POST",
+  });
+}

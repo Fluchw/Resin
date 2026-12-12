@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, ArrowLeft, Info, RefreshCw, Search, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Info, Radar, RefreshCw, Search, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -26,6 +26,7 @@ import {
   deletePlatformLease,
   getPlatform,
   listPlatformLeases,
+  probePlatformNow,
   resetPlatform,
   updatePlatform,
 } from "./api";
@@ -193,6 +194,28 @@ export function PlatformDetailPage() {
       await invalidatePlatform(updated.id);
       editForm.reset(platformToFormValues(updated));
       showToast("success", t("平台 {{name}} 已更新", { name: updated.name }));
+    },
+    onError: (error) => {
+      showToast("error", formatPlatformMutationError(error));
+    },
+  });
+
+  const probeNowMutation = useMutation({
+    mutationFn: async () => {
+      if (!platform) {
+        throw new Error("平台不存在或已被删除");
+      }
+      return probePlatformNow(platform.id);
+    },
+    onSuccess: (result) => {
+      showToast(
+        "success",
+        t("已触发主动探测：入队 {{enqueued}}/{{candidates}} 个节点，当前可路由 {{routable}} 个。结果将在探测完成后生效。", {
+          enqueued: result.enqueued,
+          candidates: result.candidates,
+          routable: result.routable_before,
+        }),
+      );
     },
     onError: (error) => {
       showToast("error", formatPlatformMutationError(error));
@@ -402,6 +425,16 @@ export function PlatformDetailPage() {
           <Button variant="secondary" size="sm" onClick={() => platformQuery.refetch()} disabled={!platformId || platformQuery.isFetching}>
             <RefreshCw size={16} className={platformQuery.isFetching ? "spin" : undefined} />
             {t("刷新")}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void probeNowMutation.mutateAsync()}
+            disabled={!platform || !platform.probe_enabled || probeNowMutation.isPending}
+            title={platform && !platform.probe_enabled ? t("该平台未开启二次探测") : undefined}
+          >
+            <Radar size={16} className={probeNowMutation.isPending ? "spin" : undefined} />
+            {t("立即探测")}
           </Button>
         </div>
       </header>

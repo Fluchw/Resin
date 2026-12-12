@@ -17,6 +17,15 @@ func TestSubscriptionDefaultRoutingMigrationAndPersistence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Roll the schema back to version 10, which also requires undoing the later
+	// 000012 Platform probe migration.
+	probeDown, err := migrationsFS.ReadFile("migrations/state/000012_platform_probe.down.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repo.db.Exec(string(probeDown)); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := repo.db.Exec(string(down)); err != nil {
 		t.Fatal(err)
 	}

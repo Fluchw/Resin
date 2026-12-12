@@ -222,3 +222,24 @@ func HandlePreviewFilter(cp *service.ControlPlaneService) http.HandlerFunc {
 		WritePage(w, http.StatusOK, nodes, pg)
 	}
 }
+
+// HandleProbePlatformNow returns a handler for
+// POST /api/v1/platforms/{id}/actions/probe-now.
+//
+// It triggers one immediate Platform-level secondary probe round instead of
+// waiting for the scheduled tick. Probing is asynchronous, so the response
+// reports how many tasks were enqueued rather than the probe verdicts.
+func HandleProbePlatformNow(cp *service.ControlPlaneService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id, ok := requireUUIDPathParam(w, r, "id", "platform_id")
+		if !ok {
+			return
+		}
+		res, err := cp.ProbePlatformNow(id)
+		if err != nil {
+			writeServiceError(w, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, res)
+	}
+}

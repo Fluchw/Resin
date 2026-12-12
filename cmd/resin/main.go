@@ -276,6 +276,30 @@ func newTopologyRuntime(
 				},
 			})
 		},
+		// Platform-level secondary probes need the response status code and may
+		// target a POST endpoint, so they use the method/body-capable helper.
+		PlatformFetcher: func(ctx context.Context, hash node.Hash, method, url, body string) (int, time.Duration, error) {
+			entry, ok := pool.GetEntry(hash)
+			if !ok {
+				return 0, 0, fmt.Errorf("node not found")
+			}
+			outboundPtr := entry.Outbound.Load()
+			if outboundPtr == nil {
+				return 0, 0, outbound.ErrOutboundNotReady
+			}
+			res, err := netutil.HTTPDoViaOutbound(ctx, *outboundPtr, method, url, body, netutil.OutboundHTTPOptions{
+				RequireStatusOK: false,
+				OnConnLifecycle: func(op netutil.ConnLifecycleOp) {
+					if onProbeConnLifecycle != nil {
+						onProbeConnLifecycle(op)
+					}
+				},
+			})
+			if err != nil {
+				return 0, 0, err
+			}
+			return res.StatusCode, res.Latency, nil
+		},
 		MaxEgressTestInterval: func() time.Duration {
 			return time.Duration(runtimeConfigSnapshot(runtimeCfg).MaxEgressTestInterval)
 		},

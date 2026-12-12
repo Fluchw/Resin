@@ -14,6 +14,15 @@ export type Platform = {
   reverse_proxy_fixed_account_header: string;
   allocation_policy: PlatformAllocationPolicy;
   passive_circuit_breaker_disabled: boolean;
+  /** Platform-level secondary probe (all optional so older servers still typecheck). */
+  probe_enabled?: boolean;
+  probe_url?: string;
+  probe_method?: string;
+  probe_body?: string;
+  probe_interval?: string;
+  probe_max_failures?: number;
+  probe_code_allow?: number[] | null;
+  probe_code_deny?: number[] | null;
   updated_at: string;
 };
 
@@ -33,6 +42,15 @@ export type PlatformCreateInput = {
   reverse_proxy_empty_account_behavior?: PlatformEmptyAccountBehavior;
   reverse_proxy_fixed_account_header?: string;
   allocation_policy?: PlatformAllocationPolicy;
+  /** Platform-level secondary probe. */
+  probe_enabled?: boolean;
+  probe_url?: string;
+  probe_method?: string;
+  probe_body?: string;
+  probe_interval?: string;
+  probe_max_failures?: number;
+  probe_code_allow?: number[];
+  probe_code_deny?: number[];
   passive_circuit_breaker_disabled?: boolean;
 };
 
