@@ -1,0 +1,1742 @@
+{
+  "schema": "resin-baseline/v1",
+  "collected_at": "2026-12-12T14:00:28.505035+00:00",
+  "resin": {
+    "host": "127.0.0.1",
+    "port": 2260,
+    "version": "v1.4.1",
+    "git_commit": "ab99aa93",
+    "started_at": "2026-12-08T10:26:21.314154148Z"
+  },
+  "targets": {
+    "gstatic": "https://www.gstatic.com/generate_204",
+    "gemini": "https://gemini.google.com/app"
+  },
+  "params": {
+    "samples": 50,
+    "sleep_s": 0.5,
+    "gstatic_max_time_s": 12.0,
+    "gemini_max_time_s": 25.0
+  },
+  "inventory": {
+    "total_nodes": 8852,
+    "healthy_nodes": 880,
+    "unique_egress_ips": 811,
+    "unique_healthy_egress_ips": 514
+  },
+  "config": {
+    "latency_test_url": "https://www.gstatic.com/generate_204",
+    "latency_authorities": [
+      "gstatic.com",
+      "google.com",
+      "cloudflare.com",
+      "github.com"
+    ],
+    "max_latency_test_interval": "1h0m0s",
+    "max_egress_test_interval": "24h0m0s"
+  },
+  "samples": [
+    {
+      "index": 0,
+      "account": "bl-1797084028-0",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.166027,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "c1be6775ed5f36d12598cd2f381bcc3e",
+      "egress_ip": "84.17.41.2",
+      "node_tag": "barry-far/@Nexus_Panell چنل تلگرام",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 302,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.430797,
+        "location": "https://www.google.com/sorry/index?continue=https://gemini.google.com/app&q=EgRUESkCGP2m9dgGIjA7hKOIsTL8MDX375mBx6hvcIPmQdpKuXxePKbqhtOcAhCacB6M-NxJ80aeGEB7ghwy",
+        "captcha": true,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": false,
+      "gemini_clean_200": false,
+      "gemini_captcha": true
+    },
+    {
+      "index": 1,
+      "account": "bl-1797084028-1",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.086536,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "75f1021e2da5b77541ad5c1b0080818c",
+      "egress_ip": "38.91.100.39",
+      "node_tag": "barry-far/🇺🇸 | تلگرام: @IRJetConfig #RK",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.339978,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 2,
+      "account": "bl-1797084028-2",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.98383,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "2aa366f04f58a590e63f66e98077b06f",
+      "egress_ip": "2602:fa5d::11d7",
+      "node_tag": "barry-far/@proxy_online_net",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 403,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.192156,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 3,
+      "account": "bl-1797084028-3",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.255251,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "250ea3f11724784a88306d42a87f6133",
+      "egress_ip": "67.220.74.188",
+      "node_tag": "barry-far/🇺🇸US_11_@Surfboardv2ray",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.15556,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 4,
+      "account": "bl-1797084028-4",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 2.140253,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "c64221b5ad2630be64b5e44f8d0b2615",
+      "egress_ip": "193.3.189.14",
+      "node_tag": "barry-far/🚹91@v2ray_configs_pools",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 5.372626,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 5,
+      "account": "bl-1797084028-5",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 2.580767,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "06b7687893146642c42aa313c01cbdc2",
+      "egress_ip": "67.220.85.46",
+      "node_tag": "cf-aliilapro/US 🇺🇸 | @Raydikalx | 66526B",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.497368,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 6,
+      "account": "bl-1797084028-6",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.238313,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "46a7c94409f7025dc66f6e2c82686532",
+      "egress_ip": "216.106.182.225",
+      "node_tag": "barry-far/US 🇺🇸 | @Raydikalx | 42BF00",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.273492,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 7,
+      "account": "bl-1797084028-7",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.442644,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "0718fcbbb7cc0f11c9ff051fd19bab5e",
+      "egress_ip": "5.188.181.201",
+      "node_tag": "barry-far/🇮🇷02 | ⚡Telegram = t.me/ex_proxies",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 2.771936,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 8,
+      "account": "bl-1797084028-8",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.023213,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "ac7c4b57f620301a7544b9c35e76bcf2",
+      "egress_ip": "23.230.52.119",
+      "node_tag": "barry-far/🇺🇸 Join Telegram:@Farah_VPN 🇺🇸",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 25.002234,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 9,
+      "account": "bl-1797084028-9",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.126446,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "2617fa3e13da0f2e555c49b242077d40",
+      "egress_ip": "67.220.74.197",
+      "node_tag": "cf-aliilapro/US 🇺🇸 | @Raydikalx | B58698",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.141709,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 10,
+      "account": "bl-1797084028-10",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 0,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 10.002558,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "2ef38c70f3bf76e61fd7ce7e0462e774",
+      "egress_ip": "2603:c028:4501:3d88:b782:2bc:9b2c:f38a",
+      "node_tag": "cf-aliilapro/US 🇺🇸 | @Raydikalx | 0C8E98",
+      "node_probe_latency": {
+        "ok": false,
+        "status": 500,
+        "error": {
+          "error": {
+            "code": "INTERNAL",
+            "message": "latency probe failed"
+          }
+        }
+      },
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 20.30013,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": false,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 11,
+      "account": "bl-1797084028-11",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.393654,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "57d211098220ef38285f4fb62425707b",
+      "egress_ip": "103.115.108.50",
+      "node_tag": "barry-far/>>@oneclickvpnkeys::TW",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.879336,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 12,
+      "account": "bl-1797084028-12",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 3.454043,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "236b45b7e8a0cb2f6a309dee33f0113a",
+      "egress_ip": "2a01:4f8:c010:24b7::1",
+      "node_tag": "barry-far/@ConfigV2RayNG جاوید شاه 👑 🇺🇸",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 302,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 5.467062,
+        "location": "https://www.google.com/sorry/index?continue=https://gemini.google.com/app&q=EhAqAQT4wBAktwAAAAAAAAABGOun9dgGIjCd369q6UT046xCEwVvDDhr-QVeTOUjA51ncuQBU1a9l3edKES2",
+        "captcha": true,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": false,
+      "gemini_clean_200": false,
+      "gemini_captcha": true
+    },
+    {
+      "index": 13,
+      "account": "bl-1797084028-13",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 5.826396,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "7562bb52cb37446c9ae36750893a71f3",
+      "egress_ip": "173.234.15.84",
+      "node_tag": "barry-far/@filembad",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 11.47174,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 14,
+      "account": "bl-1797084028-14",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.114224,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "7d952f9cfbf8f594e16e49cb6f78e8ed",
+      "egress_ip": "149.40.57.134",
+      "node_tag": "barry-far/@FarazV2ray",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.860797,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 15,
+      "account": "bl-1797084028-15",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.132995,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "703c714a4b7ff0e61c0fe4c3de5262b9",
+      "egress_ip": "38.22.17.219",
+      "node_tag": "barry-far/@Nexus_Panell چنل تلگرام",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.952595,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 16,
+      "account": "bl-1797084028-16",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.140506,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "ad1a5128f1979da3dfa02669556ce0f0",
+      "egress_ip": "23.150.152.38",
+      "node_tag": "barry-far/🇺🇸 Join Telegram:@Farah_VPN 🇺🇸",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.736462,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 17,
+      "account": "bl-1797084028-17",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.10311,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "94025ca184aa32e596af3fd17ddc2fb9",
+      "egress_ip": "2605:a140:2330:1411::1",
+      "node_tag": "barry-far/🇺🇸 | تلگرام: @IRJetConfig #RK",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 403,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.187063,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 18,
+      "account": "bl-1797084028-18",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.314183,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "cd57d35ff30125daed227567cd4a9b35",
+      "egress_ip": "171.22.183.158",
+      "node_tag": "cf-nomorewalls/@OutlineReleasedKey",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.094275,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 19,
+      "account": "bl-1797084028-19",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.436967,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "d3bcc2615c5a04fa86ff155d752c6155",
+      "egress_ip": "142.202.48.87",
+      "node_tag": "cf-aliilapro/US 🇺🇸 | @Raydikalx | 269B96",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.339553,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 20,
+      "account": "bl-1797084028-20",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.439065,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "a75ceda4bd994ba69788d2ee2ab7e1d2",
+      "egress_ip": "8.216.8.176",
+      "node_tag": "barry-far/@ConfigV2RayNG",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 25.002585,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 21,
+      "account": "bl-1797084028-21",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.347023,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "1ffe44ed33cdb318d84e1d277956516c",
+      "egress_ip": "193.29.139.234",
+      "node_tag": "barry-far/6",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 403,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.4438,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 22,
+      "account": "bl-1797084028-22",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 6.931835,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "47229db7f916607f141f075c82a55111",
+      "egress_ip": "156.67.120.205",
+      "node_tag": "barry-far/@ConfigV2RayNG",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 403,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 6.482964,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 23,
+      "account": "bl-1797084028-23",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.933164,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "0a8dd4583704d9a5961b00b823cb5de9",
+      "egress_ip": "8.211.132.94",
+      "node_tag": "barry-far/@ConfigV2RayNG",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 25.000948,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 24,
+      "account": "bl-1797084028-24",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 2.426505,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "f1725ce40f170ad4884c29d76f5db30c",
+      "egress_ip": "173.214.164.110",
+      "node_tag": "barry-far/@ConfigV2RayNG | 🇩🇪",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 302,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 3.377876,
+        "location": "https://www.google.com/sorry/index?continue=https://gemini.google.com/app&q=EhAqDVlAAUAKRwAAAAAAAAACGM-o9dgGIjDKw0pRhM7aTUh1VBnD5cX_YMxTFNR9SRJiUR5-CupQcsNaUFE3",
+        "captcha": true,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": false,
+      "gemini_clean_200": false,
+      "gemini_captcha": true
+    },
+    {
+      "index": 25,
+      "account": "bl-1797084028-25",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 0,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 10.002216,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "3ef1070de2196e6ff16627e5c322c174",
+      "egress_ip": "8.209.236.164",
+      "node_tag": "barry-far/Channel id: @ConfigV2RayNG 🇯🇵",
+      "node_probe_latency": {
+        "ok": false,
+        "status": 500,
+        "error": {
+          "error": {
+            "code": "INTERNAL",
+            "message": "latency probe failed"
+          }
+        }
+      },
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 0,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 10.000723,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": false,
+      "gemini_usable": false,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 26,
+      "account": "bl-1797084028-26",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 0,
+        "curl_exit": 97,
+        "error_kind": "proxy_handshake_failed",
+        "time_total_s": 5.002248,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "39ef86f802604f42fc9dd514f528804f",
+      "egress_ip": "2a14:c380:65e:6170::1",
+      "node_tag": "barry-far/@ConfigV2RayNG",
+      "node_probe_latency": {
+        "ok": false,
+        "status": 500,
+        "error": {
+          "error": {
+            "code": "INTERNAL",
+            "message": "latency probe failed"
+          }
+        }
+      },
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 0,
+        "curl_exit": 97,
+        "error_kind": "proxy_handshake_failed",
+        "time_total_s": 0.001123,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": false,
+      "gemini_usable": false,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 27,
+      "account": "bl-1797084028-27",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 0,
+        "curl_exit": 97,
+        "error_kind": "proxy_handshake_failed",
+        "time_total_s": 5.368858,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "267b2aff4b114cf1ac36a33540278229",
+      "egress_ip": "104.28.207.215",
+      "node_tag": "residential/res-de-104.28.207.215",
+      "node_probe_latency": {
+        "ok": false,
+        "status": 500,
+        "error": {
+          "error": {
+            "code": "INTERNAL",
+            "message": "latency probe failed"
+          }
+        }
+      },
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 6.11712,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": false,
+      "gstatic_ok": false,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 28,
+      "account": "bl-1797084028-28",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.227449,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "3390ec903eb9104fd7d32052d5813b79",
+      "egress_ip": "107.175.54.116",
+      "node_tag": "barry-far/🇨🇦@NOFILTERING2",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 0,
+        "curl_exit": 35,
+        "error_kind": "tls_handshake_failed",
+        "time_total_s": 0.30121,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": false,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 29,
+      "account": "bl-1797084028-29",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.568835,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "233ea0bd063ec629ddb8eda2f3c3428d",
+      "egress_ip": "77.83.247.149",
+      "node_tag": "barry-far/@ICV2RAY",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 6.818943,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 30,
+      "account": "bl-1797084028-30",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.130912,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "25dbca7a240ea5706f2b1fca26816790",
+      "egress_ip": "47.253.226.114",
+      "node_tag": "barry-far/>>@oneclickvpnkeys::US",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 4.882093,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 31,
+      "account": "bl-1797084028-31",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.348673,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "ac40eaaa96662ca3123baf7653f53871",
+      "egress_ip": "193.29.139.169",
+      "node_tag": "barry-far/@B2Hub",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 403,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.481764,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 32,
+      "account": "bl-1797084028-32",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.221119,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "d014c6b4f479d170c9ec4ff8fa677ea9",
+      "egress_ip": "38.91.107.49",
+      "node_tag": "barry-far/@ConfigV2RayNG 🇺🇸",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 302,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.54837,
+        "location": "https://www.google.com/sorry/index?continue=https://gemini.google.com/app&q=EgQmW2sxGJip9dgGIjCgsGIPDui3hxVaB2ttEXDj7Tvg_ZaMxEv_kekYuMZq8ZDnpP2hMHRmBFu3uQND43My",
+        "captcha": true,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": false,
+      "gemini_clean_200": false,
+      "gemini_captcha": true
+    },
+    {
+      "index": 33,
+      "account": "bl-1797084028-33",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.41765,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "e042e2fe5c4282e991aee3c2addce60e",
+      "egress_ip": "15.204.246.132",
+      "node_tag": "barry-far/برای اتصال دائمی جوین شو🫟 TelegramID ⌲Express_freevpn 🪩",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.0994,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 34,
+      "account": "bl-1797084028-34",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 0,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 10.002542,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "8f5505dc0b00e0b1228e42995b7fec9f",
+      "egress_ip": "156.226.174.41",
+      "node_tag": "barry-far/@VPsave",
+      "node_probe_latency": {
+        "ok": false,
+        "status": 500,
+        "error": {
+          "error": {
+            "code": "INTERNAL",
+            "message": "latency probe failed"
+          }
+        }
+      },
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 25.000919,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": false,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 35,
+      "account": "bl-1797084028-35",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.126647,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "e8a5dd147cacb54dc15abec0e79ae52f",
+      "egress_ip": "51.222.136.236",
+      "node_tag": "barry-far/🇨🇦 Join Telegram:@Farah_VPN 🇨🇦",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.549826,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 36,
+      "account": "bl-1797084028-36",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.401978,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "c04478941ebef8ca8e51aac7e0870965",
+      "egress_ip": "185.212.149.7",
+      "node_tag": "cf-aliilapro/FI 🇫🇮 | @Raydikalx | C57EAA",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 403,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.638932,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 37,
+      "account": "bl-1797084028-37",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.350078,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "5de9ed180cc99360b6f6b7ebce6c9ba8",
+      "egress_ip": "193.29.139.184",
+      "node_tag": "barry-far/@Rayan_Config-82.38.31.199-@beepassvpn_bot",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.081918,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 38,
+      "account": "bl-1797084028-38",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.330728,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "f056663f45110a6cc54cf94cd9b19f4e",
+      "egress_ip": "141.98.101.181",
+      "node_tag": "barry-far/@FarazV2ray",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 13.641034,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 39,
+      "account": "bl-1797084028-39",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 5.817026,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "10048382d7adad8f3dd30652112b6a3c",
+      "egress_ip": "2a02:c207:2292:6156::1",
+      "node_tag": "barry-far/>>@oneclickvpnkeys::FR",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 0,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 10.002182,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": false,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 40,
+      "account": "bl-1797084028-40",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 0,
+        "curl_exit": 28,
+        "error_kind": "timeout",
+        "time_total_s": 10.002834,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "ce7374354b88c2e50cf687482ea86ad4",
+      "egress_ip": "64.181.219.110",
+      "node_tag": "cf-aliilapro/Global 🌐 | @Raydikalx | 7814D4",
+      "node_probe_latency": {
+        "ok": true,
+        "latency_ms": 6199.569328
+      },
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 5.917447,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": false,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 41,
+      "account": "bl-1797084028-41",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.503846,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "7c3b07dd713c7154e4ff31489dd5a1d8",
+      "egress_ip": "45.145.40.44",
+      "node_tag": "barry-far/MTMVPN-201",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 0,
+        "curl_exit": 97,
+        "error_kind": "proxy_handshake_failed",
+        "time_total_s": 0.21826,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": false,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 42,
+      "account": "bl-1797084028-42",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.225973,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "d840f9ace0b619255a2c10d31a803837",
+      "egress_ip": "195.238.126.20",
+      "node_tag": "barry-far/⚡01 | ⚡Telegram = t.me",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.459405,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 43,
+      "account": "bl-1797084028-43",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.110181,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "b7fb5e27c6e40ce0e2a41486d9a90058",
+      "egress_ip": "135.148.42.13",
+      "node_tag": "barry-far/🏳️ @ELiV2Ray- 622698",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 403,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.266416,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 44,
+      "account": "bl-1797084028-44",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.643054,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "11db2ccec1ed9d97db15ccd4ae24db6f",
+      "egress_ip": "2001:bc8:6010:205:ae1f:6bff:fe23:d206",
+      "node_tag": "barry-far/💠44@oneclickvpnkeys",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.647763,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 45,
+      "account": "bl-1797084028-45",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.139308,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "2f61f6cd6265ab71c83773d79590e84d",
+      "egress_ip": "38.121.43.225",
+      "node_tag": "barry-far/🇺🇸 | تلگرام: @IRJetConfig #RK",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.978322,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 46,
+      "account": "bl-1797084028-46",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.656464,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "7cf372d8c7a50e773427f12409b77847",
+      "egress_ip": "193.29.139.251",
+      "node_tag": "barry-far/@FarazV2ray",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 403,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.754855,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    },
+    {
+      "index": 47,
+      "account": "bl-1797084028-47",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.253245,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "1911b559d549932385ac70cf0bd75e57",
+      "egress_ip": "66.163.125.149",
+      "node_tag": "cf-aliilapro/US 🇺🇸 | @Raydikalx | 4282A7",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.782287,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 48,
+      "account": "bl-1797084028-48",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.048957,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "dc476340608bc152535a69c09a41251a",
+      "egress_ip": "38.64.138.187",
+      "node_tag": "barry-far/US 🇺🇸 | @Raydikalx | DB6C8A",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 200,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 1.100049,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": true,
+      "gemini_captcha": false
+    },
+    {
+      "index": 49,
+      "account": "bl-1797084028-49",
+      "gstatic": {
+        "target": "https://www.gstatic.com/generate_204",
+        "code": 204,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.404676,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "node_hash": "fba93e4a47aa87c8ac9af3ee2a7dc048",
+      "egress_ip": "193.29.139.147",
+      "node_tag": "barry-far/>>@v2rayNG_Matsuri::XX",
+      "gemini": {
+        "target": "https://gemini.google.com/app",
+        "code": 403,
+        "curl_exit": 0,
+        "error_kind": "",
+        "time_total_s": 0.459366,
+        "location": "",
+        "captcha": false,
+        "error": ""
+      },
+      "sticky_same_node": true,
+      "gstatic_ok": true,
+      "gemini_usable": true,
+      "gemini_clean_200": false,
+      "gemini_captcha": false
+    }
+  ],
+  "summary": {
+    "evaluated": 50,
+    "distinct_nodes": 50,
+    "gstatic_ok": 44,
+    "gstatic_ok_rate_pct": 88.0,
+    "gemini_usable": 41,
+    "gemini_usable_rate_pct": 82.0,
+    "gemini_clean_200": 32,
+    "gemini_clean_200_rate_pct": 64.0,
+    "gemini_captcha": 4,
+    "gemini_captcha_rate_pct": 8.0,
+    "both_ok": 37,
+    "gstatic_ok_gemini_bad": 7,
+    "gstatic_bad_gemini_ok": 4,
+    "both_bad": 2,
+    "sticky_mismatch": 1,
+    "node_probe_crosscheck": {
+      "sampled": 6,
+      "node_probe_ok": 1,
+      "note": "对 gstatic 失败的样本，另行调用 Resin 节点级 probe-latency 交叉核对；node_probe_ok 高而 gstatic_ok 低 = 节点级探针通过但真实目标不通，即 Platform 级二次探测要覆盖的盲区"
+    },
+    "gstatic_failure_kinds": {
+      "timeout": 4,
+      "proxy_handshake_failed": 2
+    },
+    "gemini_failure_kinds": {
+      "timeout": 2,
+      "proxy_handshake_failed": 2,
+      "tls_handshake_failed": 1
+    },
+    "gstatic_median_latency_s": 0.405,
+    "gemini_median_latency_s": 1.142,
+    "gap_gemini_minus_gstatic_pct_points": -6.0
+  },
+  "cleanup": {
+    "leases_deleted": true,
+    "leases_status": 204,
+    "platform_deleted": true,
+    "platform_status": 204
+  },
+  "platform": {
+    "id": "a56e65f1-c934-4beb-a32a-8c999e47ea13",
+    "name": "bl-probe-1797084028",
+    "routable_node_count": 844,
+    "regex_filters": null
+  },
+  "finished_at": "2026-12-12T14:07:15.241612+00:00",
+  "elapsed_s": 406.7
+}

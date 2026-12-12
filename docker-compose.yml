@@ -1,0 +1,62 @@
+# Resin 二开版（自编译镜像 resin:custom）部署编排
+#
+#   cd /opt/resin-deploy && docker compose up -d
+#   curl -s http://127.0.0.1:2260/healthz
+#
+# 与旧部署的差异：
+#   旧：/opt/flick2api/docker-compose.resin.yml，镜像 ghcr.io/resinat/resin:latest(1.4.1)，
+#       数据在 /opt/flick2api/var/resin/{state,cache,log}
+#   新：本文件，镜像 resin:custom，数据在 /opt/resin-deploy/{state,cache,log}
+#
+# 保持不变的部分（切换必须零差异，否则 flick2api 侧接入会断）：
+#   - 容器名仍是 resin、network_mode 仍是 host、端口仍是 2260
+#   - 环境变量取值与旧容器完全一致（见 docker inspect resin）
+#   - healthcheck / logging / restart 策略沿用
+#
+# 数据目录属主：dhcpcd(100):lxd(101)，state 带 setgid(2755)。
+# 容器 entrypoint 以 root 起、再 chown -R 到镜像内 resin 用户后 su-exec 降权，
+# 所以即便自编译镜像里 resin 的 uid/gid 与 100:101 不同，也不会写不进去。
+
+name: resin-deploy
+
+services:
+  resin:
+    # 由 lead 用 /opt/resin-src 的 Dockerfile 构建：
+    #   docker build -t resin:custom /opt/resin-src
+    image: resin:custom
+    container_name: resin
+    restart: unless-stopped
+    network_mode: host
+
+    environment:
+      # 管理后台密码（WebUI 登录 + API 认证）
+      RESIN_ADMIN_TOKEN: saber520
+      # 代理密码（客户端用 平台.账号:密码 认证）
+      RESIN_PROXY_TOKEN: HwcpCVvQGMqq6RdJReDnKBK74PIRfO98Sq9ZX3jYb30
+      # 绑 0.0.0.0：Tailscale(100.x) 要能进来。
+      # 公网由 /opt/flick2api/deploy/resin-whitelist.sh 的 iptables 规则挡掉
+      # （规则按端口 2260 匹配，与容器名/镜像无关，换镜像后无需重放）。
+      RESIN_LISTEN_ADDRESS: 0.0.0.0
+      RESIN_PORT: "2260"
+      TZ: UTC
+
+    volumes:
+      # 运行时数据放在仓库内的 var/resin/（已在 .gitignore 里排除）
+      # 好处：代码 + 部署脚本 + 数据都在同一个目录，不会出现
+      # 「改了 /opt/resin-src 的代码，但 /opt/resin-deploy 的脚本还是旧的」这种不同步
+      - ./var/resin/state:/var/lib/resin
+      - ./var/resin/cache:/var/cache/resin
+      - ./var/resin/log:/var/log/resin
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2260/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
