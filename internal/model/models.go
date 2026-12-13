@@ -30,6 +30,16 @@ type Platform struct {
 	ProbeCodeAllow   []int  `json:"probe_code_allow"`   // non-empty wins over the 2xx-only default
 	ProbeCodeDeny    []int  `json:"probe_code_deny"`    // deny always wins over allow
 
+	// MaxLatencyMs drops nodes whose EWMA latency exceeds this threshold.
+	// 0 disables the check, keeping pre-existing behavior.
+	// Motivation: evaluateNode step 5 only requires that a latency record
+	// exists, which proves a probe once succeeded but says nothing about speed.
+	// The observed distribution is heavily long-tailed (median ~178ms, p90
+	// ~1.5s, max ~11s on public subscriptions), so a few very slow nodes can
+	// dominate request latency. Tag/region filters cannot separate fast from
+	// slow nodes inside the same region, so an absolute threshold is needed.
+	MaxLatencyMs int `json:"max_latency_ms"`
+
 	UpdatedAtNs int64 `json:"updated_at_ns"`
 }
 

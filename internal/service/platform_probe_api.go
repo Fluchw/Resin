@@ -45,6 +45,10 @@ type PlatformProbeFields struct {
 	ProbeMaxFailures *int    `json:"probe_max_failures"`
 	ProbeCodeAllow   *[]int  `json:"probe_code_allow"`
 	ProbeCodeDeny    *[]int  `json:"probe_code_deny"`
+
+	// MaxLatencyMs sets the Platform latency threshold in milliseconds.
+	// 0 disables it; negative values are rejected.
+	MaxLatencyMs *int `json:"max_latency_ms"`
 }
 
 // applyProbeFields overlays the non-nil request probe fields onto cfg.
@@ -79,6 +83,12 @@ func applyProbeFields(cfg *platformConfig, req PlatformProbeFields) *ServiceErro
 	}
 	if req.ProbeCodeDeny != nil {
 		cfg.ProbeCodeDeny = append([]int(nil), (*req.ProbeCodeDeny)...)
+	}
+	if req.MaxLatencyMs != nil {
+		if *req.MaxLatencyMs < 0 {
+			return invalidArg("max_latency_ms: must be >= 0 (0 disables the threshold)")
+		}
+		cfg.MaxLatencyMs = *req.MaxLatencyMs
 	}
 	return nil
 }
@@ -261,6 +271,11 @@ func probeFieldsFromPatch(patch mergePatch) (PlatformProbeFields, *ServiceError)
 		return out, err
 	} else if ok {
 		out.ProbeCodeDeny = &v
+	}
+	if v, ok, err := patch.optionalInt("max_latency_ms"); err != nil {
+		return out, err
+	} else if ok {
+		out.MaxLatencyMs = &v
 	}
 	return out, nil
 }

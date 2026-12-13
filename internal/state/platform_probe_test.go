@@ -54,6 +54,11 @@ func TestMigrateStateDB_AddsPlatformProbeColumns(t *testing.T) {
 	if _, err := db.Exec(string(down)); err != nil {
 		t.Fatalf("roll back probe columns: %v", err)
 	}
+	// 000013 also ran during the initial migrate, so its column must be removed
+	// too: replaying from v11 would otherwise hit "duplicate column name".
+	if _, err := db.Exec(`ALTER TABLE platforms DROP COLUMN max_latency_ms`); err != nil {
+		t.Fatalf("drop max_latency_ms: %v", err)
+	}
 	if _, err := db.Exec(`UPDATE schema_migrations SET version = ?, dirty = 0`, stateVersionSubscriptionDefaultRouting); err != nil {
 		t.Fatalf("pin schema version to 11: %v", err)
 	}
@@ -119,11 +124,13 @@ func TestMigrateStateDB_AddsPlatformProbeColumns(t *testing.T) {
 	if dirty {
 		t.Fatal("schema_migrations dirty=true")
 	}
-	if version != stateVersionPlatformProbe {
-		t.Fatalf("schema_migrations version: got %d, want %d", version, stateVersionPlatformProbe)
+	if version != stateLatestVersion {
+		t.Fatalf("schema_migrations version: got %d, want %d", version, stateLatestVersion)
 	}
-	if stateLatestVersion != stateVersionPlatformProbe {
-		t.Fatalf("stateLatestVersion: got %d, want %d", stateLatestVersion, stateVersionPlatformProbe)
+	// The probe migration is no longer the newest one (000013 adds
+	// max_latency_ms), so assert ordering instead of equality.
+	if stateVersionPlatformProbe >= stateLatestVersion {
+		t.Fatalf("stateVersionPlatformProbe: got %d, want < %d", stateVersionPlatformProbe, stateLatestVersion)
 	}
 }
 

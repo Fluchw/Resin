@@ -1,0 +1,12 @@
+-- Platform-level latency threshold.
+--
+-- evaluateNode step 5 only requires that *a* latency record exists, which proves
+-- a probe once succeeded but says nothing about speed. Public-subscription nodes
+-- are heavily long-tailed (median ~178ms, p90 ~1.5s, max ~11s observed), and the
+-- slow tail is what makes large relay responses (image generation) time out.
+-- Tag and region filters cannot separate fast from slow nodes inside the same
+-- region, so the routable view needs an absolute latency threshold.
+--
+-- max_latency_ms defaults to 0, meaning "disabled", so every pre-existing
+-- Platform keeps behaving exactly as before this migration.
+ALTER TABLE platforms ADD COLUMN max_latency_ms INTEGER NOT NULL DEFAULT 0;

@@ -45,6 +45,10 @@ type PlatformResponse struct {
 	ProbeCodeAllow   []int  `json:"probe_code_allow"`
 	ProbeCodeDeny    []int  `json:"probe_code_deny"`
 
+	// MaxLatencyMs drops nodes slower than this from the routable view.
+	// 0 means the threshold is disabled.
+	MaxLatencyMs int `json:"max_latency_ms"`
+
 	UpdatedAt string `json:"updated_at"`
 }
 
@@ -71,6 +75,7 @@ func platformToResponse(p model.Platform) PlatformResponse {
 		ProbeMaxFailures:                 effectiveProbeMaxFailures(p.ProbeMaxFailures),
 		ProbeCodeAllow:                   append([]int(nil), p.ProbeCodeAllow...),
 		ProbeCodeDeny:                    append([]int(nil), p.ProbeCodeDeny...),
+		MaxLatencyMs:                     p.MaxLatencyMs,
 		UpdatedAt:                        time.Unix(0, p.UpdatedAtNs).UTC().Format(time.RFC3339Nano),
 	}
 }
@@ -107,6 +112,10 @@ type platformConfig struct {
 	ProbeMaxFailures int
 	ProbeCodeAllow   []int
 	ProbeCodeDeny    []int
+
+	// MaxLatencyMs is the Platform-level latency threshold in milliseconds.
+	// 0 disables it.
+	MaxLatencyMs int
 }
 
 func normalizePlatformMissAction(raw string) string {
@@ -160,6 +169,7 @@ func platformConfigFromModel(mp model.Platform) platformConfig {
 		ProbeMaxFailures:                 effectiveProbeMaxFailures(mp.ProbeMaxFailures),
 		ProbeCodeAllow:                   append([]int(nil), mp.ProbeCodeAllow...),
 		ProbeCodeDeny:                    append([]int(nil), mp.ProbeCodeDeny...),
+		MaxLatencyMs:                     mp.MaxLatencyMs,
 	}
 }
 
@@ -183,6 +193,7 @@ func (cfg platformConfig) toModel(id string, updatedAtNs int64) model.Platform {
 		ProbeMaxFailures:                 effectiveProbeMaxFailures(cfg.ProbeMaxFailures),
 		ProbeCodeAllow:                   append([]int(nil), cfg.ProbeCodeAllow...),
 		ProbeCodeDeny:                    append([]int(nil), cfg.ProbeCodeDeny...),
+		MaxLatencyMs:                     cfg.MaxLatencyMs,
 		UpdatedAtNs:                      updatedAtNs,
 	}
 }
@@ -208,6 +219,11 @@ func (cfg platformConfig) toRuntime(id string) (*platform.Platform, error) {
 	// clears this Platform's failure streaks, so a configuration change cannot
 	// keep nodes evicted under the previous thresholds.
 	plat.SetProbeConfig(cfg.probeConfigToRuntime())
+	// Latency threshold is independent of the secondary probe: it filters on the
+	// measured EWMA even when probing is off (the probe just decides which row to
+	// measure against). Set it after SetProbeConfig so a probe reconfiguration
+	// cannot clobber it.
+	plat.MaxLatencyMs = cfg.MaxLatencyMs
 	return plat, nil
 }
 
