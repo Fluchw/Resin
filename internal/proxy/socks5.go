@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"io"
 	"net"
+	"net/netip"
 	"strconv"
 	"sync"
 	"time"
@@ -142,7 +143,8 @@ func (s *Socks5Inbound) ServeConnContext(baseCtx context.Context, conn net.Conn)
 		return
 	}
 
-	if err := writeSocks5Reply(conn, socks5ReplySucceeded, prepare.session.upstreamConn.LocalAddr()); err != nil {
+	// 把实际选中的节点出口 IP 回填进 BND.ADDR，让客户端知道这次从哪个 IP 出去。
+	if err := writeSocks5ReplyWithBND(conn, socks5ReplySucceeded, prepare.session.upstreamConn.LocalAddr(), prepare.route.EgressIP, 0); err != nil {
 		prepare.session.upstreamConn.Close()
 		lifecycle.setProxyError(ErrUpstreamRequestFailed)
 		lifecycle.setUpstreamError("socks5_connect_response_write", err)
@@ -389,9 +391,40 @@ func readSocks5Address(reader *bufio.Reader, atyp byte) (string, bool) {
 }
 
 func writeSocks5Reply(w io.Writer, replyCode byte, addr net.Addr) error {
+	return writeSocks5ReplyWithBND(w, replyCode, addr, netip.Addr{}, 0)
+}
+
+// writeSocks5ReplyWithBND 在 SOCKS5 应答的 BND.ADDR/BND.PORT 里回填调用方指定的地址。
+//
+// 为什么这么做：SOCKS5 协议里 BND.ADDR 的语义是「服务端绑定地址」，客户端一般不用它。
+// 但上游（如 gemini-web2api）通过 Resin 出网时，想知道「这次请求最终从哪个 IP 出去」，
+// 否则只能看到 Resin 本机地址，无法定位是哪个节点出的问题。
+// 这里把**实际选中的节点出口 IP** 填进 BND.ADDR，客户端读应答就能拿到，
+// 不必再额外发一次探测请求，也不必靠时间窗口事后关联日志。
+//
+// bnd 为零值时退回原行为（用 addr，即 upstream conn 的 LocalAddr）。
+func writeSocks5ReplyWithBND(w io.Writer, replyCode byte, addr net.Addr, bnd netip.Addr, bndPort uint16) error {
 	atyp := byte(socks5AddressTypeIPv4)
 	hostBytes := []byte{0, 0, 0, 0}
 	port := uint16(0)
+
+	// 优先用显式指定的 BND 地址（节点出口 IP）
+	if bnd.IsValid() {
+		if ip4 := bnd.As4(); bnd.Is4() {
+			atyp = socks5AddressTypeIPv4
+			hostBytes = append([]byte(nil), ip4[:]...)
+		} else if ip16 := bnd.As16(); bnd.Is6() {
+			atyp = socks5AddressTypeIPv6
+			hostBytes = append([]byte(nil), ip16[:]...)
+		}
+		// 端口沿用上游连接的实际端口（或 0），BND.PORT 对客户端无意义
+		if tcpAddr, ok := addr.(*net.TCPAddr); ok && tcpAddr != nil && tcpAddr.Port >= 0 && tcpAddr.Port <= 65535 {
+			port = uint16(tcpAddr.Port)
+		} else {
+			port = bndPort
+		}
+		return writeSocks5ReplyBytes(w, replyCode, atyp, hostBytes, port)
+	}
 
 	if tcpAddr, ok := addr.(*net.TCPAddr); ok && tcpAddr != nil {
 		if ip4 := tcpAddr.IP.To4(); ip4 != nil {
@@ -406,6 +439,10 @@ func writeSocks5Reply(w io.Writer, replyCode byte, addr net.Addr) error {
 		}
 	}
 
+	return writeSocks5ReplyBytes(w, replyCode, atyp, hostBytes, port)
+}
+
+func writeSocks5ReplyBytes(w io.Writer, replyCode, atyp byte, hostBytes []byte, port uint16) error {
 	resp := make([]byte, 0, 6+len(hostBytes))
 	resp = append(resp, socks5Version, replyCode, 0x00, atyp)
 	resp = append(resp, hostBytes...)
