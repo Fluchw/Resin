@@ -178,5 +178,8 @@ func BuildFromModel(mp model.Platform) (*Platform, error) {
 	// a Platform's probe settings would silently disappear on restart, since
 	// BuildFromModel is the only startup load path.
 	plat.SetProbeConfig(ProbeConfigFromModel(mp))
+	// Same reasoning for the latency threshold: it must survive a restart, and
+	// SetProbeConfig does not know about it.
+	plat.MaxLatencyMs = mp.MaxLatencyMs
 	return plat, nil
 }

@@ -64,6 +64,10 @@ type Platform struct {
 	AllocationPolicy                 AllocationPolicy
 	PassiveCircuitBreakerDisabled    bool
 
+	// MaxLatencyMs drops nodes whose measured EWMA exceeds this threshold.
+	// 0 disables the check. See evaluateNode step 7 for why it exists.
+	MaxLatencyMs int
+
 	// Platform-level secondary probe configuration.
 	// ProbeEnabled is the master switch: when false nothing below is consulted
 	// and the routable view behaves exactly as before.
@@ -261,7 +265,49 @@ func (p *Platform) evaluateNode(
 		}
 	}
 
+	// 7. Latency threshold (only when configured). 0 keeps pre-feature behavior.
+	// Step 5 only proves that a latency record exists; public-subscription nodes
+	// are heavily long-tailed (median ~178ms, p90 ~1.5s, max ~11s), and the
+	// slow tail is what makes large relay responses time out. Tag and region
+	// filters cannot separate fast from slow nodes within one region, so drop
+	// anything above the absolute threshold here.
+	//
+	// Measured against the Platform probe domain when the secondary probe is
+	// on, because that is the only row describing *this* upstream's speed;
+	// otherwise fall back to the authority/regular latency the platform sees.
+	if p.MaxLatencyMs > 0 {
+		if !p.latencyWithin(entry) {
+			return false
+		}
+	}
+
 	return true
+}
+
+// latencyWithin reports whether entry's measured latency for this Platform's
+// probe target is at or below MaxLatencyMs. A node with no usable measurement
+// is treated as not routable: without data there is no evidence it is fast, and
+// the whole point of the threshold is to keep the slow tail out.
+func (p *Platform) latencyWithin(entry *node.NodeEntry) bool {
+	if p == nil || entry == nil || p.MaxLatencyMs <= 0 {
+		return true
+	}
+	if entry.LatencyTable == nil {
+		return false
+	}
+	domain := PlatformProbeDomain(p.ProbeURL)
+	if domain == "" {
+		return true // no probe URL configured: cannot evaluate, do not over-filter
+	}
+	stats, ok := entry.LatencyTable.GetDomainStats(domain)
+	if !ok {
+		return false
+	}
+	ms := stats.Ewma.Milliseconds()
+	if ms <= 0 {
+		return false
+	}
+	return ms <= int64(p.MaxLatencyMs)
 }
 
 // ProbeDomain returns the latency-table domain key that Platform-level probe

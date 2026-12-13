@@ -29,6 +29,11 @@ func TestSubscriptionDefaultRoutingMigrationAndPersistence(t *testing.T) {
 	if _, err := repo.db.Exec(string(down)); err != nil {
 		t.Fatal(err)
 	}
+	// 000013 also already ran on this DB; drop its column before replaying, or
+	// the re-applied migration fails with "duplicate column name".
+	if _, err := repo.db.Exec(`ALTER TABLE platforms DROP COLUMN max_latency_ms`); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := repo.db.Exec("UPDATE schema_migrations SET version = 10"); err != nil {
 		t.Fatal(err)
 	}

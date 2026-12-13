@@ -13,3 +13,4 @@ PublishToRegistry.sh
 
 # 运行时数据（部署脚本会建这些目录）
 /var/
+.gomodcache/

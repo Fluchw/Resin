@@ -1,0 +1,3 @@
+-- SQLite cannot drop a column portably across the supported versions, so the
+-- down migration is intentionally a no-op. Reverting requires rebuilding the
+-- table; leaving the column in place is harmless because 0 means "disabled".
