@@ -120,6 +120,9 @@ var platformPatchAllowedFields = map[string]bool{
 	"probe_max_failures": true,
 	"probe_code_allow":   true,
 	"probe_code_deny":    true,
+
+	// Platform-level latency threshold (see platform.go evaluateNode step 7).
+	"max_latency_ms": true,
 }
 
 var subscriptionPatchAllowedFields = map[string]bool{
