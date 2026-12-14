@@ -224,8 +224,14 @@ func (l *requestLifecycle) throughputKBps() float64 {
 	if ingress <= 0 {
 		return 0
 	}
-	total := l.log.DurationNs
-	firstByte := l.log.FirstByteDurationNs
+	// Read the clock live instead of using l.log.DurationNs: that field is only
+	// populated by finish(), which runs after the feedback hooks, so reading it
+	// here would always see 0 and silently disable the throughput sample.
+	var total int64
+	if !l.startedAt.IsZero() {
+		total = time.Since(l.startedAt).Nanoseconds()
+	}
+	firstByte := l.firstByteDurationNs.Load()
 	if total <= 0 || firstByte <= 0 || total <= firstByte {
 		return 0
 	}
