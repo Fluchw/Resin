@@ -966,11 +966,18 @@ func (m *ProbeManager) currentLatencyTestURL() string {
 // cost stays proportional to the nodes that actually matter.
 // ------------------------------------------------------------------
 
-// DefaultThroughputProbeURL returns a fixed-size download target that does not
-// sit behind bot protection. speed.cloudflare.com answers with a challenge to
-// scripted clients, which silently produced almost no usable samples; this OVH
-// mirror is a plain static file.
-const DefaultThroughputProbeURL = "https://proof.ovh.net/files/1Mb.dat"
+// DefaultThroughputProbeURL returns a fixed-size download target for bandwidth
+// measurement.
+//
+// Selection notes (both measured, do not swap casually):
+//   - proof.ovh.net serves the same 1MB file, but a large share of public nodes
+//     reject its chain: its cert is valid (verified notAfter 2027-02), yet nodes
+//     with a wrong clock or a TLS middlebox report "certificate has expired",
+//     which made an entire sweep produce zero samples.
+//   - cloudflare's speed endpoint does answer scripted clients over SOCKS5
+//     (verified: 200 + full 1MB body), and its edge certs are always current,
+//     which is what matters here — we only need a stable, verifiable body.
+const DefaultThroughputProbeURL = "https://speed.cloudflare.com/__down?bytes=1000000"
 
 // ThroughputProbeResult reports one node's measured downstream bandwidth.
 type ThroughputProbeResult struct {
