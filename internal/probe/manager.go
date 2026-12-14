@@ -969,15 +969,17 @@ func (m *ProbeManager) currentLatencyTestURL() string {
 // DefaultThroughputProbeURL returns a fixed-size download target for bandwidth
 // measurement.
 //
-// Selection notes (both measured, do not swap casually):
-//   - proof.ovh.net serves the same 1MB file, but a large share of public nodes
-//     reject its chain: its cert is valid (verified notAfter 2027-02), yet nodes
-//     with a wrong clock or a TLS middlebox report "certificate has expired",
-//     which made an entire sweep produce zero samples.
-//   - cloudflare's speed endpoint does answer scripted clients over SOCKS5
-//     (verified: 200 + full 1MB body), and its edge certs are always current,
-//     which is what matters here — we only need a stable, verifiable body.
-const DefaultThroughputProbeURL = "https://speed.cloudflare.com/__down?bytes=1000000"
+// Deliberately plain HTTP, not HTTPS. Bandwidth does not need transport
+// encryption, and requiring TLS makes the measurement fail for an entire class
+// of public nodes: those with a wrong system clock or a TLS middlebox reject
+// every present-day certificate as "expired", so an HTTPS probe reports a cert
+// error instead of a slow link. Measured on one such node: gstatic 204 (tiny,
+// TLS) succeeded, but both proof.ovh.net and speed.cloudflare.com 1MB failed
+// with x509 "current time ... is after ...". Over plain HTTP the same node
+// returned 200 + the full 1MB in 4.58s — a real, usable measurement.
+//
+// thinkbroadband is a long-standing public test mirror serving a fixed 1MB file.
+const DefaultThroughputProbeURL = "http://ipv4.download.thinkbroadband.com/1MB.zip"
 
 // ThroughputProbeResult reports one node's measured downstream bandwidth.
 type ThroughputProbeResult struct {
