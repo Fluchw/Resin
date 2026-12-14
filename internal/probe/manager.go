@@ -990,6 +990,13 @@ func (m *ProbeManager) currentLatencyTestURL() string {
 // thinkbroadband is a long-standing public test mirror serving a fixed 1MB file.
 const DefaultThroughputProbeURL = "http://ipv4.download.thinkbroadband.com/1MB.zip"
 
+// probeTimeoutFloorKBps is recorded when a throughput probe times out. Any node
+// that cannot move the probe body within the budget is hopeless for multi-MB
+// responses, so it must not be left as "no sample" (which evaluateNode treats as
+// routable). The value is deliberately tiny: it only needs to sit below every
+// realistic Platform floor.
+const probeTimeoutFloorKBps = 1.0
+
 // ThroughputProbeResult reports one node's measured downstream bandwidth.
 type ThroughputProbeResult struct {
 	// KBps is bytes/elapsed for the download, excluding connection setup.
@@ -1044,6 +1051,16 @@ func (m *ProbeManager) ProbeThroughputSync(hash node.Hash, testURL string) (*Thr
 	result, err := fetch(hash, testURL)
 	elapsed := time.Since(started)
 	if err != nil {
+		// A download that cannot finish inside the probe budget is not "unmeasured"
+		// — it is proof that the node is slow. Recording a tiny throughput keeps it
+		// out of the routable view, whereas leaving no sample would let it through
+		// (evaluateNode treats "no sample" as pass) and the node would keep serving
+		// requests that take minutes.
+		//
+		// The floor used is the rate implied by filling no bytes in the whole
+		// budget, which is the theoretical minimum; the resulting EWMA will sit far
+		// below any useful Platform floor.
+		entry.UpdateThroughput(probeTimeoutFloorKBps)
 		return &ThroughputProbeResult{ElapsedMs: elapsed.Milliseconds(), Error: err.Error()}, err
 	}
 

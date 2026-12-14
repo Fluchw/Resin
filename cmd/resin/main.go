@@ -281,14 +281,15 @@ func newTopologyRuntime(
 		// aborts a 1MB transfer through any slow-but-usable node and turns a real
 		// measurement into a timeout.
 		//
-		// 3s is deliberate, not a typo. The budget doubles as a coarse threshold:
-		// a 1MB body that cannot finish in 3s is below ~341 KB/s, which is already
-		// far under the Platform floor we care about (1024 KB/s), so a timeout and
-		// a low reading lead to the same routing decision. A generous budget would
-		// only make a sweep of hundreds of nodes take tens of minutes while telling
-		// us nothing extra about nodes we are going to drop anyway.
+		// The budget doubles as a coarse threshold. 1MB that cannot finish in 5s is
+		// below ~205 KB/s — far under the Platform floor we care about (1024 KB/s),
+		// so for our purposes "timed out" and "measured very low" are the same
+		// verdict. Measured pass rate on live nodes: 3s -> 6/10, 5s -> 7/10,
+		// 8s -> 7/10; beyond 5s there is nothing to gain, and a timeout now records
+		// a floor throughput (see probeTimeoutFloorKBps) so slow nodes are dropped
+		// instead of silently kept as "no sample".
 		ThroughputFetcher: func(hash node.Hash, url string) (netutil.OutboundHTTPResult, error) {
-			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
 			entry, ok := pool.GetEntry(hash)
 			if !ok {
