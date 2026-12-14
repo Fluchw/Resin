@@ -1,6 +1,7 @@
 package api
 
 import (
+	"strconv"
 	"cmp"
 	"math"
 	"net/http"
@@ -204,6 +205,47 @@ func HandleProbeLatency(cp *service.ControlPlaneService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		hash := PathParam(r, "hash")
 		result, err := cp.ProbeLatency(hash)
+		if err != nil {
+			writeServiceError(w, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, result)
+	}
+}
+
+// HandleProbeThroughput handles POST /api/v1/nodes/{hash}/actions/probe-throughput.
+func HandleProbeThroughput(cp *service.ControlPlaneService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		hash := PathParam(r, "hash")
+		result, err := cp.ProbeThroughput(hash)
+		if err != nil {
+			writeServiceError(w, err)
+			return
+		}
+		WriteJSON(w, http.StatusOK, result)
+	}
+}
+
+// HandleSweepPlatformThroughput handles
+// POST /api/v1/platforms/{id}/actions/sweep-throughput.
+//
+// Query params: concurrency (default 16, max 64), limit (0 = all candidates).
+func HandleSweepPlatformThroughput(cp *service.ControlPlaneService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := PathParam(r, "id")
+		concurrency := 16
+		if raw := r.URL.Query().Get("concurrency"); raw != "" {
+			if v, err := strconv.Atoi(raw); err == nil && v > 0 {
+				concurrency = v
+			}
+		}
+		limit := 0
+		if raw := r.URL.Query().Get("limit"); raw != "" {
+			if v, err := strconv.Atoi(raw); err == nil && v > 0 {
+				limit = v
+			}
+		}
+		result, err := cp.SweepPlatformThroughput(id, concurrency, limit)
 		if err != nil {
 			writeServiceError(w, err)
 			return

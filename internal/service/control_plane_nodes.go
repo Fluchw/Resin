@@ -1,7 +1,9 @@
 package service
 
 import (
+	"net/netip"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Resinat/Resin/internal/node"
@@ -253,5 +255,121 @@ func (s *ControlPlaneService) ProbeLatency(hashStr string) (*probe.LatencyProbeR
 	if err != nil {
 		return nil, internal("latency probe failed", err)
 	}
+	return result, nil
+}
+
+// ProbeThroughput runs a synchronous downstream-bandwidth probe for one node.
+func (s *ControlPlaneService) ProbeThroughput(hashStr string) (*probe.ThroughputProbeResult, error) {
+	h, err := node.ParseHex(hashStr)
+	if err != nil {
+		return nil, invalidArg("node_hash: invalid format")
+	}
+	if _, ok := s.Pool.GetEntry(h); !ok {
+		return nil, notFound("node not found")
+	}
+	result, err := s.ProbeMgr.ProbeThroughputSync(h, "")
+	if err != nil && result == nil {
+		return nil, internal("throughput probe failed", err)
+	}
+	return result, nil
+}
+
+// ThroughputSweepResult summarizes a Platform-wide throughput sweep.
+type ThroughputSweepResult struct {
+	PlatformID string `json:"platform_id"`
+	Tested     int    `json:"tested"`
+	Succeeded  int    `json:"succeeded"`
+	Failed     int    `json:"failed"`
+	// Fast counts nodes at or above the Platform floor (0 when no floor is set).
+	Fast int `json:"fast"`
+	// Slow counts nodes below the floor.
+	Slow int `json:"slow"`
+	// FloorKBps echoes the Platform's configured min_throughput_kbps.
+	FloorKBps int `json:"floor_kbps"`
+}
+
+// SweepPlatformThroughput probes downstream bandwidth for every node currently
+// eligible for the Platform (the same pre-throughput candidate set), so the
+// bandwidth floor can take effect without waiting for organic traffic.
+//
+// concurrency bounds simultaneous downloads; each worker owns one node at a
+// time. The sweep is synchronous and returns when every node has been probed,
+// because callers use the counts to decide whether to enable the floor.
+func (s *ControlPlaneService) SweepPlatformThroughput(
+	platformID string,
+	concurrency int,
+	limit int,
+) (ThroughputSweepResult, error) {
+	result := ThroughputSweepResult{PlatformID: platformID}
+	if s == nil || s.Pool == nil || s.ProbeMgr == nil {
+		return result, internal("probe: service not initialized", nil)
+	}
+	plat, ok := s.Pool.GetPlatform(platformID)
+	if !ok || plat == nil {
+		return result, notFound("platform not found")
+	}
+	result.FloorKBps = plat.MinThroughputKBps
+
+	subLookup := s.Pool.MakeSubLookup()
+	var geoLookup func(netip.Addr) string
+	if s.GeoIP != nil {
+		geoLookup = s.GeoIP.Lookup
+	}
+
+	// Collect candidates first: the pool must not be iterated while workers run,
+	// and we want a stable list even if the routable view shifts mid-sweep.
+	var hashes []node.Hash
+	s.Pool.Range(func(h node.Hash, entry *node.NodeEntry) bool {
+		if entry == nil {
+			return true
+		}
+		if !platformProbeCandidate(plat, entry, subLookup, geoLookup) {
+			return true
+		}
+		hashes = append(hashes, h)
+		return true
+	})
+	if limit > 0 && len(hashes) > limit {
+		hashes = hashes[:limit]
+	}
+
+	if concurrency <= 0 {
+		concurrency = 16
+	}
+	if concurrency > 64 {
+		concurrency = 64
+	}
+
+	var mu sync.Mutex
+	sem := make(chan struct{}, concurrency)
+	var wg sync.WaitGroup
+	for _, h := range hashes {
+		wg.Add(1)
+		sem <- struct{}{}
+		go func(h node.Hash) {
+			defer wg.Done()
+			defer func() { <-sem }()
+			res, err := s.ProbeMgr.ProbeThroughputSync(h, "")
+
+			mu.Lock()
+			defer mu.Unlock()
+			result.Tested++
+			if err != nil || res == nil || res.Error != "" {
+				result.Failed++
+				return
+			}
+			result.Succeeded++
+			if result.FloorKBps > 0 {
+				// Judge on the fresh sample, not the EWMA: one slow probe on a node
+				// with a stale fast estimate would otherwise be counted as fast.
+				if res.KBps >= float64(result.FloorKBps) {
+					result.Fast++
+				} else {
+					result.Slow++
+				}
+			}
+		}(h)
+	}
+	wg.Wait()
 	return result, nil
 }

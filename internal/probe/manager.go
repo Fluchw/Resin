@@ -949,3 +949,104 @@ func (m *ProbeManager) currentLatencyTestURL() string {
 	}
 	return testURL
 }
+
+// ------------------------------------------------------------------
+// Downstream throughput probe.
+//
+// Why this exists: bandwidth and round-trip latency are independent axes, and
+// public-subscription nodes routinely answer in tens of milliseconds while
+// sustaining only tens of KB/s. The latency probe measures generate_204 (an
+// empty response), so it cannot see that at all. Platform min_throughput_kbps
+// needs a real sample, and waiting for organic traffic leaves most nodes at
+// "no sample" for a very long time — a targeted sweep fills the estimates in
+// minutes instead of days.
+//
+// This is an on-demand probe (API-driven), not a periodic scanner: the caller
+// decides which nodes to sweep (typically one Platform's routable set), so the
+// cost stays proportional to the nodes that actually matter.
+// ------------------------------------------------------------------
+
+// DefaultThroughputProbeURL returns a fixed-size download target that does not
+// sit behind bot protection. speed.cloudflare.com answers with a challenge to
+// scripted clients, which silently produced almost no usable samples; this OVH
+// mirror is a plain static file.
+const DefaultThroughputProbeURL = "https://proof.ovh.net/files/1Mb.dat"
+
+// ThroughputProbeResult reports one node's measured downstream bandwidth.
+type ThroughputProbeResult struct {
+	// KBps is bytes/elapsed for the download, excluding connection setup.
+	KBps float64 `json:"kbps"`
+	// Bytes is the response body size that was actually received.
+	Bytes int64 `json:"bytes"`
+	// ElapsedMs is the wall time of the request.
+	ElapsedMs int64 `json:"elapsed_ms"`
+	// EWMAKBps is the node's estimate after folding this sample in.
+	EWMAKBps float64 `json:"ewma_kbps"`
+	// Error is non-empty when no usable sample was obtained.
+	Error string `json:"error,omitempty"`
+}
+
+// ProbeThroughputSync downloads a fixed-size body through one node and folds the
+// measured bandwidth into its EWMA. It does not by itself change the node's
+// health: bandwidth is a routing filter, not a circuit breaker, so a slow node
+// is dropped from a Platform's view rather than marked dead.
+func (m *ProbeManager) ProbeThroughputSync(hash node.Hash, testURL string) (*ThroughputProbeResult, error) {
+	if m.fetcher == nil {
+		return nil, fmt.Errorf("no probe fetcher configured")
+	}
+	select {
+	case <-m.stopCh:
+		return nil, fmt.Errorf("probe manager stopped")
+	default:
+	}
+
+	entry, ok := m.pool.GetEntry(hash)
+	if !ok {
+		return nil, fmt.Errorf("node not found")
+	}
+	if m.ensureOutbound != nil {
+		m.ensureOutbound(hash)
+	}
+	if !entry.HasOutbound() {
+		return nil, fmt.Errorf("node outbound not ready")
+	}
+	if testURL == "" {
+		testURL = DefaultThroughputProbeURL
+	}
+
+	if m.onProbeEvent != nil {
+		m.onProbeEvent("throughput")
+	}
+
+	started := time.Now()
+	result, err := m.fetcher(hash, testURL)
+	elapsed := time.Since(started)
+	if err != nil {
+		return &ThroughputProbeResult{ElapsedMs: elapsed.Milliseconds(), Error: err.Error()}, err
+	}
+
+	bytes := int64(len(result.Body))
+	if bytes <= 0 {
+		return &ThroughputProbeResult{ElapsedMs: elapsed.Milliseconds(), Error: "empty response body"}, nil
+	}
+	// Subtract the time spent waiting for the first byte: that portion is the
+	// target's own latency, not this node's bandwidth. Both probes run against a
+	// static file, so what remains is transfer time.
+	transfer := elapsed - result.Latency
+	if transfer <= 0 {
+		return &ThroughputProbeResult{ElapsedMs: elapsed.Milliseconds(), Bytes: bytes, Error: "no transfer window"}, nil
+	}
+	kbps := float64(bytes) / 1024.0 / transfer.Seconds()
+	if kbps <= 0 {
+		return &ThroughputProbeResult{ElapsedMs: elapsed.Milliseconds(), Bytes: bytes, Error: "non-positive throughput"}, nil
+	}
+
+	entry.UpdateThroughput(kbps)
+
+	return &ThroughputProbeResult{
+		KBps:      kbps,
+		Bytes:     bytes,
+		ElapsedMs: elapsed.Milliseconds(),
+		EWMAKBps:  entry.GetThroughputKBps(),
+	}, nil
+}
