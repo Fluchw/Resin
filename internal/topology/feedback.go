@@ -168,6 +168,7 @@ func (p *GlobalNodePool) SnapshotNodeDynamic(hash node.Hash) *model.NodeDynamic 
 				LastLatencyProbeAttemptNs:          e.LastLatencyProbeAttempt.Load(),
 				LastAuthorityLatencyProbeAttemptNs: e.LastAuthorityLatencyProbeAttempt.Load(),
 				LastEgressUpdateAttemptNs:          e.LastEgressUpdateAttempt.Load(),
+				ThroughputEWMAKBpsBits:             e.ThroughputEWMAKBps.Load(),
 			}
 		}
 		return e, xsync.CancelOp

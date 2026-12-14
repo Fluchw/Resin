@@ -850,6 +850,11 @@ func restoreBootstrapNodeDynamics(
 		}
 		entry.SetEgressRegion(nd.EgressRegion)
 		entry.LastEgressUpdate.Store(nd.EgressUpdatedAtNs)
+		// Restore the persisted throughput EWMA, otherwise every restart resets
+		// the bandwidth estimate and min_throughput_kbps stops filtering.
+		if nd.ThroughputEWMAKBpsBits != 0 {
+			entry.ThroughputEWMAKBps.Store(nd.ThroughputEWMAKBpsBits)
+		}
 	}
 	log.Printf("Loaded %d node dynamic states from cache.db", len(dynamics))
 	return nil

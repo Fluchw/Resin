@@ -1,0 +1,2 @@
+-- SQLite cannot drop a column portably; the leftover column is harmless
+-- because 0 means "no sample".

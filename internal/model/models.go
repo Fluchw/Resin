@@ -114,6 +114,12 @@ type NodeDynamic struct {
 	LastLatencyProbeAttemptNs          int64  `json:"last_latency_probe_attempt_ns"`
 	LastAuthorityLatencyProbeAttemptNs int64  `json:"last_authority_latency_probe_attempt_ns"`
 	LastEgressUpdateAttemptNs          int64  `json:"last_egress_update_attempt_ns"`
+	// ThroughputEWMAKBpsBits stores the float64 bits of the downstream
+	// throughput EWMA (KB/s). Persisting it matters: without a stored value
+	// every resin restart wipes the bandwidth estimate, and because nodes
+	// without a sample are kept, the min_throughput_kbps floor silently stops
+	// filtering until enough traffic is re-observed.
+	ThroughputEWMAKBpsBits uint64 `json:"throughput_ewma_kbps_bits"`
 }
 
 // NodeLatency holds per-domain latency statistics for a node.

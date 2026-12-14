@@ -36,6 +36,10 @@ const (
 	stateLatestVersion                           = stateVersionPlatformMinThroughput
 	stateLegacyBaselineVersion                   = stateVersionAddFixedAccountHeader
 
+	// cache.db has its own sequence (migrations/cache/00000N_*).
+	cacheVersionNodesDynamicThroughput = 4
+	cacheLatestVersion                 = cacheVersionNodesDynamicThroughput
+
 	stateBaseSchemaMigration = stateMigrationsPath + "/000001_state_base.up.sql"
 )
 

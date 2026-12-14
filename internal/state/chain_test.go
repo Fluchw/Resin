@@ -85,6 +85,11 @@ func TestCacheChainMigrationPreservesMeasurements(t *testing.T) {
 	if _, err := repo.db.Exec(string(down)); err != nil {
 		t.Fatal(err)
 	}
+	// 000004 also ran during the initial migrate; drop its column before
+	// replaying, or the re-applied migration fails with "duplicate column".
+	if _, err := repo.db.Exec(`ALTER TABLE nodes_dynamic DROP COLUMN throughput_ewma_kbps_bits`); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := repo.db.Exec(`
 		UPDATE schema_migrations SET version = 2;
 		INSERT INTO nodes_dynamic (hash, egress_ip) VALUES ('node', '203.0.113.1');
@@ -105,7 +110,7 @@ func TestCacheChainMigrationPreservesMeasurements(t *testing.T) {
 		t.Fatalf("migrated latency: %v, error=%v", latencies, err)
 	}
 	var version int
-	if err := repo.db.QueryRow("SELECT version FROM schema_migrations").Scan(&version); err != nil || version != 3 {
+	if err := repo.db.QueryRow("SELECT version FROM schema_migrations").Scan(&version); err != nil || version != cacheLatestVersion {
 		t.Fatalf("cache version=%d, error=%v", version, err)
 	}
 	if _, err := repo.db.Exec(string(down)); err != nil {
