@@ -40,6 +40,13 @@ type ProbeConfig struct {
 	// response status code and a request body (GET/POST). Injectable for
 	// testing; when nil an outbound-backed fetcher is built from Pool.
 	PlatformFetcher PlatformFetcher
+
+	// ThroughputFetcher downloads a body for bandwidth measurement. It exists
+	// separately from Fetcher because Fetcher carries the short latency-probe
+	// timeout (RESIN_PROBE_TIMEOUT, 15s default), which is far too short to move
+	// 1MB through a slow-but-working node: every such probe would abort and the
+	// sweep would report timeouts instead of throughput.
+	ThroughputFetcher func(hash node.Hash, url string) (netutil.OutboundHTTPResult, error)
 	// PlatformProbeTimeout returns the per-attempt timeout for Platform probes.
 	// Nil defaults to defaultPlatformProbeTimeout.
 	PlatformProbeTimeout func() time.Duration
@@ -98,6 +105,7 @@ type ProbeManager struct {
 	latencyAuthorities              func() []string
 	onProbeEvent                    func(kind string)
 	platformFetcher                 PlatformFetcher
+	throughputFetcher               func(hash node.Hash, url string) (netutil.OutboundHTTPResult, error)
 	platformProbeTimeout            func() time.Duration
 	latencyDecayWindow              func() time.Duration
 	onPlatformNodeDirty             func(platformID string, hash node.Hash)
@@ -315,6 +323,7 @@ func NewProbeManager(cfg ProbeConfig) *ProbeManager {
 		latencyAuthorities:              cfg.LatencyAuthorities,
 		onProbeEvent:                    cfg.OnProbeEvent,
 		platformFetcher:                 cfg.PlatformFetcher,
+		throughputFetcher:               cfg.ThroughputFetcher,
 		platformProbeTimeout:            cfg.PlatformProbeTimeout,
 		latencyDecayWindow:              cfg.LatencyDecayWindow,
 		onPlatformNodeDirty:             cfg.OnPlatformNodeDirty,
@@ -1000,7 +1009,11 @@ type ThroughputProbeResult struct {
 // health: bandwidth is a routing filter, not a circuit breaker, so a slow node
 // is dropped from a Platform's view rather than marked dead.
 func (m *ProbeManager) ProbeThroughputSync(hash node.Hash, testURL string) (*ThroughputProbeResult, error) {
-	if m.fetcher == nil {
+	fetch := m.throughputFetcher
+	if fetch == nil {
+		fetch = m.fetcher // fall back; slower nodes may time out
+	}
+	if fetch == nil {
 		return nil, fmt.Errorf("no probe fetcher configured")
 	}
 	select {
@@ -1028,7 +1041,7 @@ func (m *ProbeManager) ProbeThroughputSync(hash node.Hash, testURL string) (*Thr
 	}
 
 	started := time.Now()
-	result, err := m.fetcher(hash, testURL)
+	result, err := fetch(hash, testURL)
 	elapsed := time.Since(started)
 	if err != nil {
 		return &ThroughputProbeResult{ElapsedMs: elapsed.Milliseconds(), Error: err.Error()}, err

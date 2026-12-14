@@ -276,6 +276,30 @@ func newTopologyRuntime(
 				},
 			})
 		},
+		// Throughput probes download a full response body, so they need their own
+		// budget: Fetcher above borrows RESIN_PROBE_TIMEOUT (15s default), which
+		// aborts a 1MB transfer through any slow-but-usable node and turns a real
+		// measurement into a timeout.
+		ThroughputFetcher: func(hash node.Hash, url string) (netutil.OutboundHTTPResult, error) {
+			ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+			defer cancel()
+			entry, ok := pool.GetEntry(hash)
+			if !ok {
+				return netutil.OutboundHTTPResult{}, fmt.Errorf("node not found")
+			}
+			outboundPtr := entry.Outbound.Load()
+			if outboundPtr == nil {
+				return netutil.OutboundHTTPResult{}, outbound.ErrOutboundNotReady
+			}
+			return netutil.HTTPGetViaOutbound(ctx, *outboundPtr, url, netutil.OutboundHTTPOptions{
+				RequireStatusOK: false,
+				OnConnLifecycle: func(op netutil.ConnLifecycleOp) {
+					if onProbeConnLifecycle != nil {
+						onProbeConnLifecycle(op)
+					}
+				},
+			})
+		},
 		// Platform-level secondary probes need the response status code and may
 		// target a POST endpoint, so they use the method/body-capable helper.
 		PlatformFetcher: func(ctx context.Context, hash node.Hash, method, url, body string) (int, time.Duration, error) {
