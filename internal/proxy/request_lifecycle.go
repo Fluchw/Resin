@@ -209,3 +209,32 @@ func (l *requestLifecycle) relayInfo() node.RelayInfo {
 	}
 	return node.RelayInfo{}
 }
+
+// throughputKBps derives the downstream throughput of this request in KB/s from
+// the bytes received and the time spent *transferring* them.
+//
+// The first-byte wait is subtracted deliberately: it is upstream generation time
+// (a model may think for minutes before producing anything), not link speed.
+// Including it would make every slow-thinking-but-fast-link node look bad.
+//
+// Returns 0 when there is nothing meaningful to measure: no body, no
+// first-byte stamp, or a transfer window too short to be meaningful.
+func (l *requestLifecycle) throughputKBps() float64 {
+	ingress := l.log.IngressBytes
+	if ingress <= 0 {
+		return 0
+	}
+	total := l.log.DurationNs
+	firstByte := l.log.FirstByteDurationNs
+	if total <= 0 || firstByte <= 0 || total <= firstByte {
+		return 0
+	}
+	transferNs := total - firstByte
+	// Guard against sub-millisecond windows produced by in-memory or loopback
+	// peers: dividing by them yields absurd throughput that would poison the
+	// EWMA of a genuinely slow node.
+	if transferNs < int64(5*time.Millisecond) {
+		return 0
+	}
+	return float64(ingress) / 1024.0 / (float64(transferNs) / 1e9)
+}

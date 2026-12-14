@@ -140,7 +140,7 @@ func normalizeProbeMethod(method string) string {
 // Keep it in sync with UpsertPlatform's column list.
 const platformProbeColumns = `probe_enabled, probe_url, probe_method, probe_body,
 			probe_interval_ns, probe_max_failures, probe_code_allow_json, probe_code_deny_json,
-			max_latency_ms`
+			max_latency_ms, min_throughput_kbps`
 
 // scanPlatformProbe reads the probe columns into p and decodes the JSON slices.
 func scanPlatformProbe(
@@ -245,9 +245,9 @@ func (r *StateRepo) UpsertPlatform(p model.Platform) error {
 		                       probe_enabled, probe_url, probe_method, probe_body,
 		                       probe_interval_ns, probe_max_failures,
 		                       probe_code_allow_json, probe_code_deny_json,
-		                       max_latency_ms,
+		                       max_latency_ms, min_throughput_kbps,
 		                       updated_at_ns)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
 			name                     = excluded.name,
 			sticky_ttl_ns            = excluded.sticky_ttl_ns,
@@ -267,13 +267,14 @@ func (r *StateRepo) UpsertPlatform(p model.Platform) error {
 			probe_code_allow_json    = excluded.probe_code_allow_json,
 			probe_code_deny_json     = excluded.probe_code_deny_json,
 			max_latency_ms           = excluded.max_latency_ms,
+			min_throughput_kbps      = excluded.min_throughput_kbps,
 			updated_at_ns            = excluded.updated_at_ns
 	`, p.ID, p.Name, p.StickyTTLNs, regexFiltersJSON, regionFiltersJSON,
 		p.ReverseProxyMissAction, p.ReverseProxyEmptyAccountBehavior, p.ReverseProxyFixedAccountHeader,
 		p.AllocationPolicy, p.PassiveCircuitBreakerDisabled,
 		p.ProbeEnabled, p.ProbeURL, p.ProbeMethod, p.ProbeBody,
 		p.ProbeIntervalNs, p.ProbeMaxFailures, probeCodeAllowJSON, probeCodeDenyJSON,
-		p.MaxLatencyMs,
+		p.MaxLatencyMs, p.MinThroughputKBps,
 		p.UpdatedAtNs)
 	if err != nil {
 		if isSQLiteUniqueConstraint(err) {
@@ -344,7 +345,7 @@ func (r *StateRepo) GetPlatform(id string) (*model.Platform, error) {
 		&p.ReverseProxyFixedAccountHeader, &p.AllocationPolicy, &passiveCircuitBreakerDisabled,
 		&probeEnabled, &p.ProbeURL, &p.ProbeMethod, &p.ProbeBody,
 		&p.ProbeIntervalNs, &p.ProbeMaxFailures, &probeCodeAllowJSON, &probeCodeDenyJSON,
-		&p.MaxLatencyMs,
+		&p.MaxLatencyMs, &p.MinThroughputKBps,
 		&p.UpdatedAtNs); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrNotFound
@@ -388,7 +389,7 @@ func (r *StateRepo) ListPlatforms() ([]model.Platform, error) {
 			&p.ReverseProxyFixedAccountHeader, &p.AllocationPolicy, &passiveCircuitBreakerDisabled,
 			&probeEnabled, &p.ProbeURL, &p.ProbeMethod, &p.ProbeBody,
 			&p.ProbeIntervalNs, &p.ProbeMaxFailures, &probeCodeAllowJSON, &probeCodeDenyJSON,
-			&p.MaxLatencyMs,
+			&p.MaxLatencyMs, &p.MinThroughputKBps,
 			&p.UpdatedAtNs); err != nil {
 			return nil, err
 		}

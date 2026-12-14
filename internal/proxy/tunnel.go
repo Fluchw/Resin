@@ -27,7 +27,9 @@ type tunnelDeps struct {
 
 type preparedTunnel struct {
 	upstreamConn net.Conn
-	recordResult func(bool, error)
+	// recordResult reports the outcome of this tunnel session. throughputKBps is
+	// the measured downstream throughput (0 when no usable sample).
+	recordResult func(ok bool, err error, throughputKBps float64)
 }
 
 type tunnelPrepareResult struct {
@@ -111,10 +113,10 @@ func prepareConnectTunnel(
 	}
 
 	relayInfo := node.RelayInfoFromConn(rawConn)
-	recordResult := func(ok bool, err error) {
+	recordResult := func(ok bool, err error, throughputKBps float64) {
 		if deps.health != nil {
 			if ok {
-				recordPassiveResultAsync(deps.health, routed.Route, true, relayInfo)
+				recordPassiveResultWithThroughputAsync(deps.health, routed.Route, true, relayInfo, throughputKBps)
 			} else {
 				recordPassiveFailureAsync(deps.health, routed.Route, relayInfo.WrapError(err), relayInfo)
 			}
@@ -166,7 +168,7 @@ func prepareDirectConnectTunnel(ctx context.Context, deps tunnelDeps, target str
 	return tunnelPrepareResult{
 		session: &preparedTunnel{
 			upstreamConn: upstreamConn,
-			recordResult: func(bool, error) {},
+			recordResult: func(bool, error, float64) {},
 		},
 	}
 }

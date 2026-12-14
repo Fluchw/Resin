@@ -317,7 +317,7 @@ func (p *ForwardProxy) handleHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// Full body transfer succeeded — count as network success even for 5xx HTTP.
 	if hasRoute {
-		recordPassiveResultAsync(p.health, route, true, lifecycle.relayInfo())
+		recordPassiveResultWithThroughputAsync(p.health, route, true, lifecycle.relayInfo(), lifecycle.throughputKBps())
 	}
 }
 
@@ -372,7 +372,7 @@ func (p *ForwardProxy) handleCONNECT(w http.ResponseWriter, r *http.Request) {
 		lifecycle.setProxyError(ErrUpstreamRequestFailed)
 		lifecycle.setUpstreamError("connect_hijack", errors.New("response writer does not support hijacking"))
 		lifecycle.setHTTPStatus(ErrUpstreamRequestFailed.HTTPCode)
-		prepare.session.recordResult(false, nil)
+		prepare.session.recordResult(false, nil, 0)
 		writeProxyError(w, ErrUpstreamRequestFailed)
 		return
 	}
@@ -382,7 +382,7 @@ func (p *ForwardProxy) handleCONNECT(w http.ResponseWriter, r *http.Request) {
 		prepare.session.upstreamConn.Close()
 		lifecycle.setProxyError(ErrUpstreamRequestFailed)
 		lifecycle.setUpstreamError("connect_hijack", err)
-		prepare.session.recordResult(false, err)
+		prepare.session.recordResult(false, err, 0)
 		return
 	}
 
@@ -415,7 +415,7 @@ func (p *ForwardProxy) handleCONNECT(w http.ResponseWriter, r *http.Request) {
 		lifecycle.setUpstreamError(relay.upstreamStage, relay.upstreamErr)
 	}
 	lifecycle.setNetOK(relay.netOK)
-	prepare.session.recordResult(relay.netOK, relay.upstreamErr)
+	prepare.session.recordResult(relay.netOK, relay.upstreamErr, lifecycle.throughputKBps())
 }
 
 // shouldRecordForwardCopyFailure decides whether an HTTP response body copy

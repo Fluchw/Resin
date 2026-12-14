@@ -49,6 +49,9 @@ type PlatformResponse struct {
 	// 0 means the threshold is disabled.
 	MaxLatencyMs int `json:"max_latency_ms"`
 
+	// MinThroughputKBps drops nodes slower than this many KB/s. 0 disables it.
+	MinThroughputKBps int `json:"min_throughput_kbps"`
+
 	UpdatedAt string `json:"updated_at"`
 }
 
@@ -76,6 +79,7 @@ func platformToResponse(p model.Platform) PlatformResponse {
 		ProbeCodeAllow:                   append([]int(nil), p.ProbeCodeAllow...),
 		ProbeCodeDeny:                    append([]int(nil), p.ProbeCodeDeny...),
 		MaxLatencyMs:                     p.MaxLatencyMs,
+		MinThroughputKBps:                p.MinThroughputKBps,
 		UpdatedAt:                        time.Unix(0, p.UpdatedAtNs).UTC().Format(time.RFC3339Nano),
 	}
 }
@@ -116,6 +120,10 @@ type platformConfig struct {
 	// MaxLatencyMs is the Platform-level latency threshold in milliseconds.
 	// 0 disables it.
 	MaxLatencyMs int
+
+	// MinThroughputKBps is the Platform-level downstream throughput floor.
+	// 0 disables it.
+	MinThroughputKBps int
 }
 
 func normalizePlatformMissAction(raw string) string {
@@ -170,6 +178,7 @@ func platformConfigFromModel(mp model.Platform) platformConfig {
 		ProbeCodeAllow:                   append([]int(nil), mp.ProbeCodeAllow...),
 		ProbeCodeDeny:                    append([]int(nil), mp.ProbeCodeDeny...),
 		MaxLatencyMs:                     mp.MaxLatencyMs,
+		MinThroughputKBps:                mp.MinThroughputKBps,
 	}
 }
 
@@ -194,6 +203,7 @@ func (cfg platformConfig) toModel(id string, updatedAtNs int64) model.Platform {
 		ProbeCodeAllow:                   append([]int(nil), cfg.ProbeCodeAllow...),
 		ProbeCodeDeny:                    append([]int(nil), cfg.ProbeCodeDeny...),
 		MaxLatencyMs:                     cfg.MaxLatencyMs,
+		MinThroughputKBps:                cfg.MinThroughputKBps,
 		UpdatedAtNs:                      updatedAtNs,
 	}
 }
@@ -224,6 +234,7 @@ func (cfg platformConfig) toRuntime(id string) (*platform.Platform, error) {
 	// measure against). Set it after SetProbeConfig so a probe reconfiguration
 	// cannot clobber it.
 	plat.MaxLatencyMs = cfg.MaxLatencyMs
+	plat.MinThroughputKBps = cfg.MinThroughputKBps
 	return plat, nil
 }
 

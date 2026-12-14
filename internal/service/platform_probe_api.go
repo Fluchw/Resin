@@ -49,6 +49,10 @@ type PlatformProbeFields struct {
 	// MaxLatencyMs sets the Platform latency threshold in milliseconds.
 	// 0 disables it; negative values are rejected.
 	MaxLatencyMs *int `json:"max_latency_ms"`
+
+	// MinThroughputKBps sets the downstream throughput floor in KB/s.
+	// 0 disables it; negative values are rejected.
+	MinThroughputKBps *int `json:"min_throughput_kbps"`
 }
 
 // applyProbeFields overlays the non-nil request probe fields onto cfg.
@@ -89,6 +93,12 @@ func applyProbeFields(cfg *platformConfig, req PlatformProbeFields) *ServiceErro
 			return invalidArg("max_latency_ms: must be >= 0 (0 disables the threshold)")
 		}
 		cfg.MaxLatencyMs = *req.MaxLatencyMs
+	}
+	if req.MinThroughputKBps != nil {
+		if *req.MinThroughputKBps < 0 {
+			return invalidArg("min_throughput_kbps: must be >= 0 (0 disables the floor)")
+		}
+		cfg.MinThroughputKBps = *req.MinThroughputKBps
 	}
 	return nil
 }
@@ -276,6 +286,11 @@ func probeFieldsFromPatch(patch mergePatch) (PlatformProbeFields, *ServiceError)
 		return out, err
 	} else if ok {
 		out.MaxLatencyMs = &v
+	}
+	if v, ok, err := patch.optionalInt("min_throughput_kbps"); err != nil {
+		return out, err
+	} else if ok {
+		out.MinThroughputKBps = &v
 	}
 	return out, nil
 }

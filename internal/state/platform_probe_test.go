@@ -56,8 +56,10 @@ func TestMigrateStateDB_AddsPlatformProbeColumns(t *testing.T) {
 	}
 	// 000013 also ran during the initial migrate, so its column must be removed
 	// too: replaying from v11 would otherwise hit "duplicate column name".
-	if _, err := db.Exec(`ALTER TABLE platforms DROP COLUMN max_latency_ms`); err != nil {
-		t.Fatalf("drop max_latency_ms: %v", err)
+	for _, col := range []string{"min_throughput_kbps", "max_latency_ms"} {
+		if _, err := db.Exec(`ALTER TABLE platforms DROP COLUMN ` + col); err != nil {
+			t.Fatalf("drop platforms.%s: %v", col, err)
+		}
 	}
 	if _, err := db.Exec(`UPDATE schema_migrations SET version = ?, dirty = 0`, stateVersionSubscriptionDefaultRouting); err != nil {
 		t.Fatalf("pin schema version to 11: %v", err)

@@ -1,0 +1,11 @@
+-- Platform-level downstream throughput floor.
+--
+-- Latency (EWMA against generate_204) and sustained bandwidth are independent:
+-- a node can answer in 60ms yet sustain only 2.4 KB/s, which turns a 6MB image
+-- response into a 43-minute request. evaluateNode already drops nodes above
+-- max_latency_ms, but that cannot see bandwidth. This column adds the second
+-- axis, fed by real traffic (ingress bytes / transfer time), not by a probe.
+--
+-- min_throughput_kbps defaults to 0 (disabled), so existing Platforms keep
+-- behaving exactly as before this migration: nodes with no sample are kept.
+ALTER TABLE platforms ADD COLUMN min_throughput_kbps INTEGER NOT NULL DEFAULT 0;

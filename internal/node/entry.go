@@ -57,6 +57,14 @@ type NodeEntry struct {
 	LastEgressUpdateAttempt          atomic.Int64
 	LatencyTable                     *LatencyTable // per-domain latency stats; nil if not initialized
 
+	// ThroughputEWMAKBps is the EWMA of measured downstream throughput in KB/s
+	// over real business traffic (ingress bytes / transfer time). Zero means no
+	// sample yet. It is deliberately separate from LatencyTable: latency is
+	// per-domain round-trip time and cannot express sustained bandwidth, which
+	// is what actually decides whether a multi-megabyte response can be
+	// delivered before the client gives up.
+	ThroughputEWMAKBps atomic.Uint64 // float64 bits; 0 = no sample
+
 	// Outbound instance for this node.
 	Outbound atomic.Pointer[adapter.Outbound]
 

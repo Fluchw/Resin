@@ -32,7 +32,8 @@ const (
 	stateVersionSubscriptionDefaultRouting       = 11
 	stateVersionPlatformProbe                    = 12
 	stateVersionPlatformMaxLatency               = 13
-	stateLatestVersion                           = stateVersionPlatformMaxLatency
+	stateVersionPlatformMinThroughput            = 14
+	stateLatestVersion                           = stateVersionPlatformMinThroughput
 	stateLegacyBaselineVersion                   = stateVersionAddFixedAccountHeader
 
 	stateBaseSchemaMigration = stateMigrationsPath + "/000001_state_base.up.sql"

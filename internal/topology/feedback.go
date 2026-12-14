@@ -78,6 +78,13 @@ func (p *GlobalNodePool) applyFeedback(hash node.Hash, version uint64, f node.Fe
 			if *f.Result {
 				dynamic = e.FailureCount.Swap(0) != 0
 				dynamic = e.CircuitOpenSince.Swap(0) != 0 || dynamic
+				// Only successful transfers carry a bandwidth sample; folding it
+				// here keeps the EWMA fed by real business traffic instead of a
+				// synthetic download probe.
+				if f.ThroughputKBps > 0 {
+					e.UpdateThroughput(f.ThroughputKBps)
+					dynamic = true
+				}
 			} else {
 				count := e.FailureCount.Add(1)
 				dynamic = true

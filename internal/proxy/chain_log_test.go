@@ -174,7 +174,7 @@ func TestChainRequestLogFollowsActualConnection(t *testing.T) {
 	if prepared.session == nil || !prepared.route.ChainProxy || prepared.relay.Hash != hb || prepared.relay.Tag != "relay/B" {
 		t.Fatalf("tunnel lost relay: %+v", prepared)
 	}
-	prepared.session.recordResult(true, nil)
+	prepared.session.recordResult(true, nil, 0)
 	checkSuccessFeedback(hb.Hex())
 	prepared.session.upstreamConn.Close()
 	tr.CloseIdleConnections()

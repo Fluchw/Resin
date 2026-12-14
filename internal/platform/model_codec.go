@@ -181,5 +181,6 @@ func BuildFromModel(mp model.Platform) (*Platform, error) {
 	// Same reasoning for the latency threshold: it must survive a restart, and
 	// SetProbeConfig does not know about it.
 	plat.MaxLatencyMs = mp.MaxLatencyMs
+	plat.MinThroughputKBps = mp.MinThroughputKBps
 	return plat, nil
 }

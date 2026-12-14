@@ -15,9 +15,28 @@ type HealthRecorder interface {
 }
 
 func recordPassiveResultAsync(health HealthRecorder, route routing.RouteResult, success bool, relay node.RelayInfo) {
-	if health != nil {
-		go health.ApplyFeedback(route.NodeHash, route.NodeVersion, node.Feedback{Result: &success, PlatformID: route.PlatformID, Relay: relay})
+	recordPassiveResultWithThroughputAsync(health, route, success, relay, 0)
+}
+
+// recordPassiveResultWithThroughputAsync additionally reports the observed
+// downstream throughput for this request. Only successful transfers carry a
+// usable sample: a failed or truncated one says nothing about bandwidth.
+func recordPassiveResultWithThroughputAsync(
+	health HealthRecorder,
+	route routing.RouteResult,
+	success bool,
+	relay node.RelayInfo,
+	throughputKBps float64,
+) {
+	if health == nil {
+		return
 	}
+	go health.ApplyFeedback(route.NodeHash, route.NodeVersion, node.Feedback{
+		Result:         &success,
+		PlatformID:     route.PlatformID,
+		Relay:          relay,
+		ThroughputKBps: throughputKBps,
+	})
 }
 func recordPassiveFailureAsync(health HealthRecorder, route routing.RouteResult, err error, relay node.RelayInfo) {
 	if health != nil && !errors.Is(err, routing.ErrNoAvailableRelay) && !errors.Is(err, context.Canceled) {

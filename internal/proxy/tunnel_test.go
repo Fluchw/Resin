@@ -70,7 +70,7 @@ func TestPreparedTunnelZeroTrafficFailureRetainsBinding(t *testing.T) {
 			if result.netOK || result.upstreamErr != nil || result.upstreamStage != "connect_zero_traffic" || result.ingressBytes != 0 || result.egressBytes != 0 {
 				t.Fatalf("expected zero-traffic failure without a network error: %+v", result)
 			}
-			prepared.session.recordResult(result.netOK, result.upstreamErr)
+			prepared.session.recordResult(result.netOK, result.upstreamErr, 0)
 			f := awaitTunnelResultFeedback(t, recorder)
 			if *f.Result || f.Err != nil || f.Relay != info {
 				t.Fatalf("nil-error failure lost connection binding or invented an error: %+v", f)
@@ -130,7 +130,7 @@ func TestPumpPreparedTunnelReader_FallsBackToFullCloseWhenHalfCloseUnavailable(t
 			clientConn,
 			&preparedTunnel{
 				upstreamConn: upstreamConn,
-				recordResult: func(bool, error) {},
+				recordResult: func(bool, error, float64) {},
 			},
 			tunnelPumpOptions{},
 		)
@@ -226,7 +226,7 @@ func TestPumpPreparedTunnelReader_ClientReadResetAfterIngressDoesNotFail(t *test
 			proxyClientConn,
 			&preparedTunnel{
 				upstreamConn: proxyUpstreamConn,
-				recordResult: func(bool, error) {},
+				recordResult: func(bool, error, float64) {},
 			},
 			tunnelPumpOptions{},
 		)

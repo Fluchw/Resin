@@ -1,0 +1,2 @@
+-- SQLite cannot drop a column portably; left as a no-op because 0 means
+-- "disabled", so the leftover column changes no behavior.

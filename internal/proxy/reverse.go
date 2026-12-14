@@ -387,7 +387,7 @@ func (p *ReverseProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				}
 				lifecycle.setNetOK(true)
 				if hasRoute {
-					recordPassiveResultAsync(p.health, route, true, lifecycle.relayInfo())
+					recordPassiveResultWithThroughputAsync(p.health, route, true, lifecycle.relayInfo(), lifecycle.throughputKBps())
 				}
 				return nil
 			}
@@ -413,7 +413,7 @@ func (p *ReverseProxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			// complexity is not worth it for the current phase.
 			lifecycle.setNetOK(true)
 			if hasRoute {
-				recordPassiveResultAsync(p.health, route, true, lifecycle.relayInfo())
+				recordPassiveResultWithThroughputAsync(p.health, route, true, lifecycle.relayInfo(), lifecycle.throughputKBps())
 			}
 			return nil
 		},

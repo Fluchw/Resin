@@ -40,6 +40,16 @@ type Platform struct {
 	// slow nodes inside the same region, so an absolute threshold is needed.
 	MaxLatencyMs int `json:"max_latency_ms"`
 
+	// MinThroughputKBps drops nodes whose measured downstream throughput is
+	// below this floor. 0 disables the check.
+	//
+	// Latency and throughput are independent axes and public-subscription nodes
+	// routinely excel at one while failing the other: one node measured 60.8ms
+	// latency (better than many healthy peers) yet only 2.4 KB/s throughput,
+	// needing 43 minutes for a 6.3MB response. Latency alone cannot rank those,
+	// so the routable view needs the bandwidth floor as a separate condition.
+	MinThroughputKBps int `json:"min_throughput_kbps"`
+
 	UpdatedAtNs int64 `json:"updated_at_ns"`
 }
 

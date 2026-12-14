@@ -68,6 +68,10 @@ type Platform struct {
 	// 0 disables the check. See evaluateNode step 7 for why it exists.
 	MaxLatencyMs int
 
+	// MinThroughputKBps drops nodes whose measured downstream throughput is
+	// below this floor. 0 disables the check. See evaluateNode step 8.
+	MinThroughputKBps int
+
 	// Platform-level secondary probe configuration.
 	// ProbeEnabled is the master switch: when false nothing below is consulted
 	// and the routable view behaves exactly as before.
@@ -281,7 +285,31 @@ func (p *Platform) evaluateNode(
 		}
 	}
 
+	// 8. Throughput floor (only when configured). 0 keeps pre-feature behavior.
+	// A node with no bandwidth sample is kept: unlike the latency threshold,
+	// absence of a sample is normal here (low-traffic nodes never carry a body
+	// large enough to measure), and being strict would empty the view after a
+	// restart wipes the in-memory EWMA.
+	if p.MinThroughputKBps > 0 {
+		if !p.throughputAboveFloor(entry) {
+			return false
+		}
+	}
+
 	return true
+}
+
+// throughputAboveFloor reports whether entry's measured downstream throughput
+// is at or above MinThroughputKBps. Nodes without a sample pass (see step 8).
+func (p *Platform) throughputAboveFloor(entry *node.NodeEntry) bool {
+	if p == nil || entry == nil || p.MinThroughputKBps <= 0 {
+		return true
+	}
+	kbps := entry.GetThroughputKBps()
+	if kbps <= 0 {
+		return true // no evidence either way; do not evict
+	}
+	return kbps >= float64(p.MinThroughputKBps)
 }
 
 // latencyWithin reports whether entry's measured latency for this Platform's

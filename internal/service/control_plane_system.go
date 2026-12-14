@@ -123,6 +123,9 @@ var platformPatchAllowedFields = map[string]bool{
 
 	// Platform-level latency threshold (see platform.go evaluateNode step 7).
 	"max_latency_ms": true,
+
+	// Platform-level downstream throughput floor (evaluateNode step 8).
+	"min_throughput_kbps": true,
 }
 
 var subscriptionPatchAllowedFields = map[string]bool{
